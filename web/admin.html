@@ -1,0 +1,1623 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#111827">
+<title>DagiMarquei · Admin da plataforma</title>
+<script src="config.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap');
+
+:root { --pri:#4F46E5; --pri-d:#3730A3; --pri-soft:#EEF2FF; --pri-borda:#C7D2FE; --escuro:#111827; }
+html, body { margin:0; padding:0; background:#EDEFF2; }
+body { font-family:'Montserrat', system-ui, sans-serif; color:#0A0A0A; -webkit-tap-highlight-color:transparent; }
+* { box-sizing:border-box; }
+button { font-family:inherit; }
+#app { max-width:480px; margin:0 auto; min-height:100vh; min-height:100dvh; background:#fff; box-shadow:0 0 40px rgba(0,0,0,.06); display:flex; flex-direction:column; }
+
+.center { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:40px 24px; text-align:center; color:#737373; font-size:13px; gap:10px; min-height:60vh; }
+.center b { color:#111827; font-size:15px; }
+.spinner { width:30px; height:30px; border:3px solid #E5E5E5; border-top-color:var(--pri); border-radius:50%; animation:girar .8s linear infinite; }
+@keyframes girar { to { transform:rotate(360deg); } }
+
+/* ---------- login ---------- */
+.lg-wrap { flex:1; display:none; flex-direction:column; justify-content:center; padding:32px 24px; }
+.lg-logo { width:76px; height:76px; border-radius:20px; margin:0 auto; background:linear-gradient(180deg,#2A2F3A,#12151C); border:2px solid #D4AF37; color:#EAD186; font-weight:800; font-size:30px; display:flex; align-items:center; justify-content:center; }
+.lg-titulo { font-size:21px; font-weight:800; color:#111827; margin-top:12px; text-align:center; }
+.lg-sub { font-size:13.5px; color:#737373; margin:4px 0 22px; text-align:center; }
+.lg-field { margin-bottom:12px; }
+.lg-field label { display:block; font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:#737373; margin:0 2px 6px; }
+.lg-field input { width:100%; border:1.5px solid #E5E5E5; border-radius:12px; padding:13px 14px; font-family:inherit; font-size:15.5px; color:#0A0A0A; background:#fff; outline:none; }
+.lg-field input:focus { border-color:var(--pri); box-shadow:0 0 0 3px var(--pri-soft); }
+.senha-box { position:relative; }
+.senha-box input { padding-right:48px; }
+.btn-olho { position:absolute; right:5px; top:50%; transform:translateY(-50%); width:38px; height:38px; border:0; border-radius:10px; background:transparent; color:#A3A3A3; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; }
+.btn-olho:active { background:#F3F4F6; }
+.btn-olho svg { width:21px; height:21px; display:block; }
+.lg-cta { width:100%; border:0; border-radius:13px; background:linear-gradient(180deg,#6366F1,#4338CA); color:#fff; font-size:15.5px; font-weight:700; padding:14px 0; cursor:pointer; box-shadow:0 10px 30px -12px rgba(79,70,229,.55); margin-top:4px; }
+.lg-cta:disabled { opacity:.6; }
+.lg-erro { display:none; background:#FEF2F2; border:1px solid #FECACA; color:#B91C1C; font-size:12.5px; font-weight:600; border-radius:10px; padding:10px 12px; margin-top:12px; text-align:left; }
+.lg-erro.on { display:block; }
+.lg-nota { font-size:12px; color:#A3A3A3; text-align:center; margin-top:16px; line-height:1.5; }
+
+/* ---------- 2FA ---------- */
+.mfa-qr { margin:14px auto 10px; background:#fff; border:1.5px solid #E5E5E5; border-radius:14px; padding:12px; width:216px; max-width:100%; }
+.mfa-qr svg, .mfa-qr img { width:190px; height:190px; display:block; margin:0 auto; }
+.mfa-segredo { display:flex; gap:8px; align-items:center; justify-content:center; margin:6px 0 2px; }
+.mfa-segredo code { font-size:13px; font-weight:700; letter-spacing:.06em; color:#111827; background:#F3F4F6; border-radius:8px; padding:7px 10px; user-select:all; word-break:break-all; text-align:center; }
+.mfa-dica { font-size:12px; color:#737373; line-height:1.55; text-align:left; background:#F9FAFB; border:1px solid #E5E7EB; border-radius:10px; padding:10px 12px; margin:10px 0 14px; }
+.mfa-dica b { color:#111827; }
+
+/* ---------- barra / abas ---------- */
+.ad-appbar { display:none; align-items:center; gap:10px; background:linear-gradient(180deg,#1F2937,#111827); color:#fff; padding:calc(12px + env(safe-area-inset-top)) 14px 12px; position:sticky; top:0; z-index:5; }
+.ad-ava { width:34px; height:34px; border-radius:10px; background:#000; border:1.5px solid #D4AF37; color:#EAD186; font-weight:800; font-size:15px; display:flex; align-items:center; justify-content:center; flex:none; }
+.ad-tit { flex:1; min-width:0; }
+.ad-tit b { display:block; font-size:14px; line-height:1.2; }
+.ad-tit span { font-size:10.5px; color:#9CA3AF; }
+.ad-iconbtn { width:36px; height:36px; border:0; border-radius:10px; background:rgba(255,255,255,.08); color:#E5E7EB; display:flex; align-items:center; justify-content:center; cursor:pointer; flex:none; }
+.ad-iconbtn svg { width:19px; height:19px; }
+.ad-tabs { display:none; gap:8px; padding:10px 14px 0; }
+.ad-tab { flex:1; border:1.5px solid #E5E7EB; background:#fff; border-radius:12px; padding:10px 0; font-size:13px; font-weight:700; color:#6B7280; cursor:pointer; }
+.ad-tab.on { border-color:var(--pri-borda); background:var(--pri-soft); color:var(--pri-d); }
+.ad-body { display:none; padding:12px 14px calc(90px + env(safe-area-inset-bottom)); }
+
+/* ---------- cartões ---------- */
+.ad-card { border:1.5px solid #E5E7EB; border-radius:16px; background:#fff; padding:12px 14px 10px; margin-bottom:10px; box-shadow:0 3px 14px -8px rgba(15,23,42,.10); }
+.ad-card-top { display:flex; gap:10px; align-items:flex-start; }
+.ad-card-nome { font-size:14.5px; font-weight:800; color:#111827; line-height:1.25; }
+.ad-card-slug { font-size:11.5px; color:#6B7280; margin-top:2px; word-break:break-all; }
+.ad-card-slug a { color:var(--pri); text-decoration:none; font-weight:700; }
+.ad-pill { display:inline-flex; align-items:center; gap:5px; font-size:10.5px; font-weight:800; border-radius:999px; padding:4px 9px; margin-left:auto; flex:none; white-space:nowrap; }
+.ad-pill.ok   { background:#ECFDF5; color:#047857; border:1px solid #A7F3D0; }
+.ad-pill.ruim { background:#FEF2F2; color:#B91C1C; border:1px solid #FECACA; }
+.ad-pill.aten { background:#FFFBEB; color:#B45309; border:1px solid #FDE68A; }
+.ad-meta { font-size:11.5px; color:#6B7280; line-height:1.6; margin:8px 0 0; }
+.ad-meta b { color:#374151; }
+.ad-linha { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+.ad-chip { border:1.5px solid #E5E7EB; background:#fff; border-radius:10px; padding:8px 12px; font-size:12.5px; font-weight:700; color:#374151; cursor:pointer; }
+.ad-chip.perigo { border-color:#FECACA; background:#FEF2F2; color:#B91C1C; }
+.ad-chip.okc { border-color:#A7F3D0; background:#ECFDF5; color:#047857; }
+.ad-vazio { text-align:center; color:#9CA3AF; font-size:13px; padding:30px 10px; }
+
+/* ---------- financeiro (etapa C) ---------- */
+.fin-nav { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+.fin-nav b { flex:1; text-align:center; font-size:13px; color:#374151; font-weight:800; text-transform:capitalize; }
+.fin-nav .ad-chip { padding:8px 12px; font-size:14px; line-height:1; }
+.fin-cards { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-bottom:10px; }
+.fin-card { border:1.5px solid #E5E7EB; border-radius:12px; padding:10px 12px; background:#fff; }
+.fin-card span { display:block; font-size:9px; color:#737373; font-weight:700; letter-spacing:.05em; text-transform:uppercase; margin-bottom:2px; }
+.fin-card b { font-size:15px; font-weight:800; color:#111827; }
+.fin-card.fc-receb b { color:#047857; }
+.fin-card.fc-pend b { color:#B45309; }
+.fin-card.fc-atras b { color:#B91C1C; }
+.fin-gerar { width:100%; border:0; border-radius:13px; background:linear-gradient(180deg,#6366F1,#4338CA); color:#fff; font-size:13.5px; font-weight:700; padding:13px 0; cursor:pointer; box-shadow:0 10px 24px -10px rgba(79,70,229,.55); }
+.fin-gerar:disabled { opacity:.6; }
+.fin-sub { font-size:11px; color:#9CA3AF; text-align:center; margin:6px 0 12px; line-height:1.5; }
+
+/* ---------- whatsapp api ---------- */
+.zap-nota { background:#ECFDF5; border:1.5px solid #A7F3D0; color:#065F46; font-size:12px; font-weight:600; line-height:1.55; border-radius:12px; padding:11px 13px; margin-bottom:14px; }
+.zap-aviso { background:#F9FAFB; border:1px solid #E5E7EB; color:#374151; font-size:12px; line-height:1.55; border-radius:10px; padding:10px 12px; margin-bottom:14px; }
+.ad-pill.nada { background:#F3F4F6; color:#6B7280; border:1px solid #E5E7EB; }
+.fin-res { display:flex; justify-content:space-between; gap:12px; padding:8px 2px; border-bottom:1px solid #F3F4F6; font-size:13px; color:#374151; }
+.fin-res b { color:#111827; text-align:right; }
+
+/* ---------- log ---------- */
+.ad-logitem { display:flex; gap:10px; padding:10px 2px; border-bottom:1px solid #F3F4F6; font-size:12px; }
+.ad-logitem b { color:#111827; font-size:12.5px; }
+.ad-logitem .quando { color:#9CA3AF; font-size:11px; margin-top:2px; }
+.ad-logitem .det { color:#6B7280; margin-top:3px; word-break:break-all; }
+
+/* ---------- FAB ---------- */
+.fab { display:none; position:fixed; bottom:18px; left:50%; transform:translateX(-50%); width:min(440px, calc(100% - 28px)); border:0; border-radius:15px; background:linear-gradient(180deg,#6366F1,#4338CA); color:#fff; font-size:15px; font-weight:700; padding:15px 0; cursor:pointer; box-shadow:0 12px 30px -10px rgba(79,70,229,.6); z-index:6; }
+
+/* ---------- folhas ---------- */
+.backdrop { display:none; position:fixed; inset:0; background:rgba(17,24,39,.55); z-index:20; }
+.backdrop.on { display:block; }
+.sheet { display:none; position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:min(480px, 100%); background:#fff; border-radius:20px 20px 0 0; z-index:21; max-height:92dvh; overflow-y:auto; padding:14px 18px calc(18px + env(safe-area-inset-bottom)); }
+.sheet.on { display:block; }
+.sheet-tit { font-size:16px; font-weight:800; color:#111827; margin-bottom:12px; }
+.sheet .lg-field input, .sheet .lg-field select, .sheet .lg-field textarea { border:1.5px solid #E5E7EB; border-radius:11px; padding:11px 12px; font-family:inherit; font-size:14.5px; width:100%; background:#fff; color:#0A0A0A; outline:none; }
+.sheet .lg-field textarea { min-height:64px; resize:vertical; }
+.sheet .lg-field input:focus, .sheet .lg-field select:focus, .sheet .lg-field textarea:focus { border-color:var(--pri); box-shadow:0 0 0 3px var(--pri-soft); }
+/* voltar + fechar padronizados (04/12) — X no cabeçalho de TODAS as folhas */
+.sheet-cab { display:flex; align-items:center; justify-content:space-between; gap:12px; position:sticky; top:-14px; background:#fff; margin:0 -18px 12px; padding:14px 12px 10px 18px; border-bottom:1px solid #F0F0F0; z-index:3; border-radius:20px 20px 0 0; }
+.sheet-cab .sheet-tit { margin:0; }
+.sheet-cab.sem-tit { justify-content:flex-end; }
+.sheet-x { width:40px; height:40px; border-radius:12px; border:0; background:#F3F4F6; color:#6B7280; display:flex; align-items:center; justify-content:center; cursor:pointer; flex:none; padding:0; font-family:inherit; }
+.sheet-x:active { background:#E5E7EB; }
+.sheet-x svg { width:18px; height:18px; display:block; }
+.sheet-cancel { display:block; width:100%; border:0; border-radius:13px; background:none; color:#737373; font-size:13.5px; font-weight:600; padding:12px 0; cursor:pointer; font-family:inherit; margin-top:4px; }
+.sheet-cancel:active { color:#374151; }
+.f2 { display:flex; gap:10px; }
+.f2 > * { flex:1; }
+.hor-linha { display:flex; align-items:center; gap:8px; padding:8px 0; border-bottom:1px dashed #E5E7EB; font-size:13px; color:#374151; }
+.hor-linha input[type=time] { border:1.5px solid #E5E7EB; border-radius:9px; padding:6px 8px; font-family:inherit; font-size:13px; background:#fff; }
+.hor-linha .chk { width:18px; height:18px; accent-color:var(--pri); flex:none; }
+.hor-linha .rot { width:96px; flex:none; font-weight:700; }
+.sucesso-cred { background:#F9FAFB; border:1.5px solid #E5E7EB; border-radius:12px; padding:12px; font-size:13.5px; line-height:1.7; margin-bottom:10px; word-break:break-all; }
+.sucesso-cred b { color:#111827; }
+.cred-aviso { background:#FFFBEB; border:1px solid #FDE68A; color:#92400E; font-size:12px; font-weight:600; border-radius:10px; padding:9px 11px; margin-bottom:10px; }
+
+/* ---------- Admin 2.0: ficha, onboarding, piloto (docs/39) ---------- */
+.ad-sub { font-size:11px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; color:#6B7280; margin:16px 0 8px; }
+.onb-lista { border:1px solid #E5E7EB; border-radius:12px; overflow:hidden; margin-bottom:4px; }
+.onb-item { display:flex; gap:9px; align-items:flex-start; padding:9px 11px; border-bottom:1px solid #F3F4F6; font-size:12.5px; color:#374151; }
+.onb-item:last-child { border-bottom:0; }
+.onb-item b { font-weight:700; }
+.onb-item.ok b { color:#6B7280; font-weight:600; }
+.onb-item small { display:block; color:#9CA3AF; font-size:11px; margin-top:2px; line-height:1.45; }
+.onb-mark { flex:none; width:18px; height:18px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; background:#F3F4F6; color:#9CA3AF; border:1px solid #E5E7EB; }
+.onb-mark.ok { background:#ECFDF5; color:#047857; border-color:#A7F3D0; }
+.piloto-nota { font-size:10.5px; color:#9CA3AF; line-height:1.55; margin:-2px 0 10px; }
+
+/* ---------- toast ---------- */
+#toast { position:fixed; left:50%; bottom:84px; transform:translateX(-50%) translateY(8px); background:#111827; color:#fff; font-size:13px; font-weight:600; padding:11px 16px; border-radius:12px; opacity:0; pointer-events:none; transition:.25s; z-index:40; max-width:min(430px, calc(100% - 30px)); text-align:center; }
+#toast.on { opacity:1; transform:translateX(-50%) translateY(0); }
+#toast.verm { background:#B91C1C; }
+#toast.verde { background:#047857; }
+</style>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DagiMarquei">
+</head>
+<body>
+<div id="app">
+
+  <!-- carregando -->
+  <div class="center" id="scr-load" style="display:flex;">
+    <div class="spinner"></div>
+    <div>Conectando…</div>
+  </div>
+
+  <!-- falha -->
+  <div class="center" id="scr-fail" style="display:none;">
+    <b id="fail-titulo">Ops.</b>
+    <div id="fail-texto">Não foi possível carregar.</div>
+    <button class="lg-cta" style="max-width:220px;" id="fail-sair" type="button">Voltar ao início</button>
+  </div>
+
+  <!-- login -->
+  <div class="lg-wrap" id="scr-login">
+    <div class="lg-logo">D</div>
+    <div class="lg-titulo">DagiMarquei · Admin</div>
+    <div class="lg-sub">Acesso exclusivo do administrador da plataforma</div>
+    <div class="lg-field">
+      <label for="lg-email">E-mail</label>
+      <input id="lg-email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="admin@dominio.com">
+    </div>
+    <div class="lg-field">
+      <label for="lg-senha">Senha</label>
+      <div class="senha-box">
+        <input id="lg-senha" type="password" autocomplete="current-password" placeholder="Sua senha">
+        <button class="btn-olho" id="lg-olho" type="button" aria-label="Mostrar senha">
+          <svg id="olho-aberto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+          <svg id="olho-fechado" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+        </button>
+      </div>
+    </div>
+    <button class="lg-cta" id="lg-entrar" type="button">Entrar</button>
+    <div class="lg-erro" id="lg-erro"></div>
+    <p class="lg-nota">Se o 2FA estiver disponível, um código extra é pedido<br>depois da senha (Google Authenticator).</p>
+  </div>
+
+  <!-- 2FA -->
+  <div class="lg-wrap" id="scr-mfa">
+    <div class="lg-titulo" id="mfa-titulo">Confirmação em duas etapas</div>
+    <div class="lg-sub" id="mfa-sub">Digite o código de 6 dígitos do Google Authenticator.</div>
+
+    <div id="mfa-cadastro" style="display:none;">
+      <div class="mfa-dica">
+        <b>Primeira vez — cadastre o 2FA:</b> abra o Google Authenticator,
+        toque em <b>+</b> e escolha <b>“Escanear código QR”</b> (aponte para
+        o quadradinho abaixo). Não tem o app? Baixe <b>“Google Authenticator”</b>
+        na loja de aplicativos. Outra opção: <b>“Digitar uma chave de configuração”</b>
+        usando a chave abaixo (tipo: baseado no tempo).
+      </div>
+      <div class="mfa-qr" id="mfa-qr"></div>
+      <div class="mfa-segredo"><code id="mfa-segredo"></code></div>
+    </div>
+
+    <div class="lg-field">
+      <label for="mfa-codigo">Código do aplicativo</label>
+      <input id="mfa-codigo" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000" style="text-align:center; font-size:22px; font-weight:800; letter-spacing:.3em;">
+    </div>
+    <button class="lg-cta" id="mfa-confirmar" type="button">Confirmar código</button>
+    <div class="lg-erro" id="mfa-erro"></div>
+    <button class="sheet-cancel" id="mfa-voltar" type="button">Voltar para o login</button>
+  </div>
+
+  <!-- app -->
+  <header class="ad-appbar" id="barra">
+    <span class="ad-ava">D</span>
+    <span class="ad-tit"><b>DagiMarquei</b><span>Admin da plataforma · Financeiro</span></span>
+    <button class="ad-iconbtn" id="ad-refresh" type="button" title="Atualizar" aria-label="Atualizar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+    </button>
+    <button class="ad-iconbtn" id="ad-sair" type="button" title="Sair" aria-label="Sair">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+    </button>
+  </header>
+
+  <div id="aviso-2fa" style="display:none; margin:10px 14px 0; background:#FFFBEB; border:1.5px solid #FDE68A; color:#92400E; font-size:12.5px; font-weight:700; border-radius:12px; padding:11px 13px; line-height:1.5;">
+    2FA temporariamente indisponível (defeito no Supabase — ticket aberto). Entrada só com senha por enquanto; quando o Supabase consertar, o 2FA volta a ser pedido automaticamente.
+  </div>
+
+  <div class="ad-tabs" id="tabs">
+    <button class="ad-tab on" id="tab-est" type="button">Estabelecimentos</button>
+    <button class="ad-tab" id="tab-fin" type="button">Financeiro</button>
+    <button class="ad-tab" id="tab-zap" type="button">WhatsApp API</button>
+    <button class="ad-tab" id="tab-log" type="button">Log de ações</button>
+  </div>
+
+  <main class="ad-body" id="corpo">
+    <div id="view-est"><div class="ad-vazio">Carregando…</div></div>
+    <div id="view-fin" style="display:none;">
+      <div class="fin-nav">
+        <button class="ad-chip" id="fin-ant" type="button" aria-label="Mês anterior">‹</button>
+        <b id="fin-rotulo">—</b>
+        <button class="ad-chip" id="fin-prox" type="button" aria-label="Mês seguinte">›</button>
+        <button class="ad-chip" id="fin-hoje" type="button">Este mês</button>
+      </div>
+      <div class="fin-cards">
+        <div class="fin-card"><span>Cobranças do mês</span><b id="fin-t">—</b></div>
+        <div class="fin-card fc-receb"><span>Recebido</span><b id="fin-r">—</b></div>
+        <div class="fin-card fc-pend"><span>A receber</span><b id="fin-p">—</b></div>
+        <div class="fin-card fc-atras"><span>Atrasado</span><b id="fin-a">—</b></div>
+      </div>
+      <button class="fin-gerar" id="fin-gerar" type="button">Gerar cobranças do mês</button>
+      <div class="fin-sub">Cada casa ativa com mensalidade definida ganha a cobrança pendente — gerar de novo não duplica.</div>
+      <div id="fin-lista"></div>
+    </div>
+    <div id="view-zap" style="display:none;">
+      <div class="zap-nota">Cada casa usa o <b>SEU PRÓPRIO número</b> — 1 número = 1 conexão por estabelecimento. A estrutura fica pronta aqui; o envio só começa quando você autorizar (e só se for gratuito). Ninguém mais vê estas chaves.</div>
+      <div id="zap-lista"><div class="ad-vazio">Carregando…</div></div>
+    </div>
+    <div id="view-log" style="display:none;"><div class="ad-vazio">Carregando…</div></div>
+  </main>
+
+  <button class="fab" id="fab-novo" type="button">+ Novo estabelecimento</button>
+</div>
+
+<!-- folha: novo estabelecimento -->
+<div class="backdrop" id="backdrop"></div>
+<div class="sheet" id="sheet">
+  <div id="sheet-corpo"></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ============================================================
+   DAGIMARQUEI — admin da plataforma (Fase 5 · etapa A)
+   Login e-mail+senha + 2FA TOTP (Google Authenticator) via
+   Supabase Auth (aal2 exigido pelo servidor, COM INTERRUPTOR:
+   SQL 16 — enquanto as rotas MFA estiverem 404 no GoTrue, a
+   entrada é só com senha e o banner amarelo avisa; quando o
+   suporte consertar, o 2FA volta a ser pedido SOZINHO).
+   Funções do 09-admin-plataforma.sql + 16-admin-mfa-interruptor.sql
+   + 24-whatsapp-config.sql:
+   listar, criar estabelecimento, contrato (bloquear/liberar/validade),
+   WhatsApp API por casa (estrutura do Bloco 4 — 1 número por
+   estabelecimento, aba própria) e log de auditoria.
+   ============================================================ */
+
+var BASE, KEY;
+var LS = 'dagi_admin_sessao_v1';
+var sess = null;
+var estabs = [];
+var aba = 'est';
+var slugTocado = false;
+var finAno = 0, finMes = 0, finDados = null, finSeq = 0;
+var MESES_CAP = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+var ERROS = {
+  nao_eh_admin: 'Esta conta não é de administrador da plataforma.',
+  mfa_necessaria: 'Confirme o código do 2FA para continuar.',
+  sem_jwt: 'Sessão inválida — entre de novo.',
+  nao_autenticado: 'Sessão expirada — entre de novo.',
+  nome_invalido: 'Informe o nome do estabelecimento (2 a 80 letras).',
+  slug_invalido: 'Endereço inválido: minúsculas, números e traço (ex.: navalha-nobre).',
+  whatsapp_invalido: 'WhatsApp inválido — use DDD + número.',
+  email_invalido: 'E-mail inválido.',
+  email_em_uso: 'Já existe uma conta com este e-mail.',
+  senha_curta: 'A senha precisa ter pelo menos 8 caracteres.',
+  comissao_invalida: 'Comissão entre 0 e 100.',
+  prazo_invalido: 'Prazo inválido.',
+  horarios_invalidos: 'Confira os horários: fechamento precisa ser depois da abertura.',
+  data_invalida: 'Data inválida (ou no passado).',
+  acao_invalida: 'Ação inválida.',
+  barbearia_nao_encontrada: 'Estabelecimento não encontrado.',
+  contrato_protegido: 'Não é possível mudar o contrato por este caminho.',
+  valor_invalido: 'Valor inválido — digite um valor em reais (ex.: 49,90) ou deixe vazio.',
+  dia_invalido: 'O dia de vencimento precisa ser entre 1 e 28.',
+  forma_invalida: 'Escolha a forma do pagamento.',
+  ja_pago: 'Esta cobrança já estava paga.',
+  nao_pago: 'Esta cobrança não está paga.',
+  estado_invalido: 'Esta cobrança não permite esta ação.',
+  mensalidade_nao_encontrada: 'Cobrança não encontrada — atualize a página.',
+  mes_invalido: 'Mês inválido.',
+  provedor_invalido: 'Provedor inválido — escolha um da lista.',
+  url_invalida: 'URL inválida — precisa começar com http:// ou https://.',
+  zap_incompleto: 'Para ativar, preencha URL, chave, instância e número.',
+  config_nao_encontrada: 'Configuração ainda não salva — salve primeiro.',
+  config_duplicada: 'Esta casa já tem uma configuração — 1 número por casa.',
+  tipo_invalido: 'Tipo de negócio inválido.',
+  cor_invalida: 'Cor inválida — use o formato #RRGGBB.',
+  dono_nao_encontrado: 'Nenhum acesso de dono ativo encontrado para esta casa.',
+  texto_longo: 'Texto muito longo — encurte um pouco.'
+};
+
+var FORMAS_TXT = { dinheiro:'Dinheiro', pix:'Pix', cartao:'Cartão', transferencia:'Transferência', outro:'Outro' };
+var TIPO_TXT = { barbearia:'Barbearia', salao:'Salão de beleza', manicure:'Manicure', estetica:'Studio de estética' };
+var TIPOS = ['barbearia','salao','manicure','estetica'];
+function opcoesTipo(sel){
+  return TIPOS.map(function(t){
+    return '<option value="' + t + '"' + (t === sel ? ' selected' : '') + '>' + TIPO_TXT[t] + '</option>';
+  }).join('');
+}
+
+/* ---------------- utilidades ---------------- */
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function toast(msg, tipo){
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'on' + (tipo ? ' ' + tipo : '');
+  clearTimeout(t._tm); t._tm = setTimeout(function(){ t.className = ''; }, 4200);
+}
+function mostrar(id){
+  ['scr-load','scr-fail','scr-login','scr-mfa'].forEach(function(x){
+    document.getElementById(x).style.display = (x === id ? 'flex' : 'none');
+  });
+  var appOn = (id === null);
+  document.getElementById('barra').style.display = appOn ? 'flex' : 'none';
+  document.getElementById('tabs').style.display = appOn ? 'flex' : 'none';
+  document.getElementById('corpo').style.display = appOn ? 'block' : 'none';
+  document.getElementById('fab-novo').style.display = appOn && aba === 'est' ? 'block' : 'none';
+  window.scrollTo(0, 0);
+}
+function falha(titulo, texto){
+  document.getElementById('fail-titulo').textContent = titulo;
+  document.getElementById('fail-texto').innerHTML = texto;
+  mostrar('scr-fail');
+}
+function msgAmigavel(e){
+  var m = String(e && e.message || e);
+  var mm = m.match(/"erro":"([a-z_]+)"/);
+  if (mm && ERROS[mm[1]]) return ERROS[mm[1]];
+  if (m.indexOf('http 404') >= 0) return 'O SQL 09 ainda não foi rodado no Supabase (função não existe).';
+  for (var k in ERROS) if (m.indexOf(k) >= 0) return ERROS[k];
+  if (m.indexOf('http 401') >= 0 || m.indexOf('http 403') >= 0) return ERROS.nao_autenticado;
+  return 'Não deu certo — tente de novo. (' + m.substr(0, 80) + ')';
+}
+function hojeISO(){
+  var p = new Intl.DateTimeFormat('en-CA', { timeZone:'America/Sao_Paulo', year:'numeric',
+    month:'2-digit', day:'2-digit' }).format(new Date());
+  return p;   // YYYY-MM-DD
+}
+function dataBR(iso){
+  if (!iso) return 'sem prazo';
+  var a = iso.split('-');
+  return a[2] + '/' + a[1] + '/' + a[0];
+}
+function gerarSenha(n){
+  var abc = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+  var esp = '!@#$%&*';
+  var out = '';
+  for (var i = 0; i < (n || 14); i++)
+    out += abc[Math.floor(Math.random() * abc.length)];
+  return out + esp[Math.floor(Math.random() * esp.length)] + Math.floor(Math.random() * 10);
+}
+
+/* ---------------- sessão ---------------- */
+function lerSessao(){
+  try {
+    var s = JSON.parse(localStorage.getItem(LS) || 'null');
+    if (s && s.access_token && s.refresh_token && s.exp_ms) return s;
+  } catch(e){}
+  return null;
+}
+function salvarSessao(s){ sess = s; localStorage.setItem(LS, JSON.stringify(s)); }
+function limparSessao(){ localStorage.removeItem(LS); sess = null; }
+function cabAuth(){ return { apikey:KEY, Authorization:'Bearer ' + sess.access_token }; }
+function renovarSessao(){
+  return fetch(BASE + '/auth/v1/token?grant_type=refresh_token', {
+    method:'POST', headers:{ apikey:KEY, 'Content-Type':'application/json' },
+    body: JSON.stringify({ refresh_token: sess.refresh_token })
+  }).then(function(r){ return r.json().then(function(j){ return { ok:r.ok, j:j }; }); })
+    .then(function(x){
+      if (!x.ok) throw new Error('sessao_morta');
+      salvarSessao({
+        access_token: x.j.access_token, refresh_token: x.j.refresh_token,
+        exp_ms: Date.now() + (x.j.expires_in || 3600) * 1000 - 30000,
+        email: sess.email
+      });
+    });
+}
+function rpcAuth(fn, corpo, jaRenovou){
+  return fetch(BASE + '/rest/v1/rpc/' + fn, {
+    method:'POST',
+    headers: Object.assign({ 'Content-Type':'application/json' }, cabAuth()),
+    body: JSON.stringify(corpo || {})
+  }).then(function(r){
+    if ((r.status === 401 || r.status === 403) && !jaRenovou && sess) {
+      return renovarSessao().then(function(){ return rpcAuth(fn, corpo, true); });
+    }
+    if (!r.ok) return r.text().then(function(t){ throw new Error('http ' + r.status + ' ' + t); });
+    return r.json();
+  });
+}
+function irLogin(mensagem){
+  limparSessao();
+  var box = document.getElementById('lg-erro');
+  box.className = 'lg-erro' + (mensagem ? ' on' : '');
+  if (mensagem) box.textContent = mensagem;
+  mostrar('scr-login');
+}
+
+/* ---------------- login ---------------- */
+function entrar(){
+  var email = document.getElementById('lg-email').value.trim().toLowerCase();
+  var senha = document.getElementById('lg-senha').value;
+  var btn = document.getElementById('lg-entrar');
+  var box = document.getElementById('lg-erro');
+  box.className = 'lg-erro';
+  if (!email || !senha) { box.textContent = 'Preencha e-mail e senha.'; box.className = 'lg-erro on'; return; }
+  btn.disabled = true; btn.textContent = 'Entrando…';
+  fetch(BASE + '/auth/v1/token?grant_type=password', {
+    method:'POST', headers:{ apikey:KEY, 'Content-Type':'application/json' },
+    body: JSON.stringify({ email:email, password:senha })
+  }).then(function(r){ return r.json().then(function(j){ return { ok:r.ok, j:j }; }); })
+    .then(function(x){
+      btn.disabled = false; btn.textContent = 'Entrar';
+      if (!x.ok) {
+        var c = x.j.error_code || x.j.code || '';
+        box.textContent = c === 'invalid_credentials' ? 'E-mail ou senha incorretos.' :
+          c === 'email_not_confirmed' ? 'Este e-mail ainda não foi confirmado no Supabase.' :
+          c === 'over_request_rate_limit' ? 'Muitas tentativas — aguarde um minuto.' :
+          ('Não foi possível entrar (' + (c || x.j.msg || 'erro') + ').');
+        box.className = 'lg-erro on';
+        return;
+      }
+      salvarSessao({
+        access_token: x.j.access_token, refresh_token: x.j.refresh_token,
+        exp_ms: Date.now() + (x.j.expires_in || 3600) * 1000 - 30000,
+        email: email
+      });
+      document.getElementById('lg-senha').value = '';
+      conferirAdmin();
+    })
+    .catch(function(){
+      btn.disabled = false; btn.textContent = 'Entrar';
+      box.textContent = 'Sem conexão com o servidor. Verifique a internet.';
+      box.className = 'lg-erro on';
+    });
+}
+
+/* sou admin? (antes de oferecer o 2FA) */
+function conferirAdmin(){
+  mostrar('scr-load');
+  rpcAuth('admin_eu_sou').then(function(r){
+    if (!r || !r.ok) { irLogin(msgAmigavel(new Error(JSON.stringify(r || {})))); return; }
+    if (!r.eh_admin) { irLogin('Esta conta não é de administrador da plataforma.'); return; }
+    return iniciarMfa();
+  }).catch(function(e){
+    var m = String(e && e.message || '');
+    if (m.indexOf('http 401') >= 0 || m.indexOf('http 403') >= 0 || m.indexOf('sessao_morta') >= 0)
+      irLogin('Sua sessão expirou. Entre de novo.');
+    else if (m.indexOf('http 404') >= 0)
+      irLogin('O SQL 09 ainda não foi rodado no Supabase — rode e volte.');
+    else
+      irLogin(msgAmigavel(e));
+  });
+}
+
+/* ---------------- 2FA (TOTP via Supabase Auth) ----------------
+   Enquanto as rotas MFA do GoTrue voltam 404 (defeito de plataforma,
+   ticket aberto em 18/11), a página ENTRA SÓ COM SENHA e mostra o
+   banner amarelo. Quando o Supabase consertar, o fluxo antigo volta
+   a funcionar sozinho — nada para desligar aqui. Se a tela entrar sem
+   2FA e o SERVIDOR ainda recusar ('mfa_necessaria'), significa que o
+   SQL 16 (interruptor) não foi rodado — mensagem clara na tela. */
+var mfa404 = false;
+function entrarSemMfa(){
+  if (mfa404) {
+    irLogin('O servidor ainda está exigindo o 2FA — rode o SQL 16 (interruptor do 2FA) no Supabase e tente de novo. O guia está no docs/08.');
+    return;
+  }
+  mfa404 = true;
+  try { document.getElementById('aviso-2fa').style.display = 'block'; } catch(e){}
+  entrarApp();
+}
+function mfaFetch(caminho, metodo, corpo){
+  return fetch(BASE + '/auth/v1/' + caminho, {
+    method: metodo || 'GET',
+    headers: Object.assign({ 'Content-Type':'application/json' }, cabAuth()),
+    body: corpo ? JSON.stringify(corpo) : undefined
+  }).then(function(r){
+    return r.text().then(function(t){
+      var j = null;
+      try { j = JSON.parse(t); } catch (err) { j = null; }
+      return { ok: r.ok, j: j, texto: t || '' };
+    });
+  });
+}
+function iniciarMfa(){
+  mostrar('scr-load');
+  return mfaFetch('mfa/factors', 'GET').then(function(x){
+    if (!x.ok || !x.j) {
+      if ((x.texto || '').indexOf('404 page not found') >= 0) {
+        entrarSemMfa();
+        return;
+      }
+      var t = (x.j && (x.j.msg || x.j.error_description || x.j.message)) || (x.texto || '').replace(/\s+/g, ' ').trim();
+      irLogin('Não deu para ler o 2FA' + (t ? ' (' + t + ')' : '') + '.');
+      return;
+    }
+    var fs = x.j.factors || [];
+    var verif = fs.filter(function(f){ return f.status === 'verified'; });
+    var pend = fs.filter(function(f){ return f.status !== 'verified'; });
+    if (verif.length) { abrirMfa({ fatorId: verif[0].id, cadastro: false }); return; }
+    var limpar = Promise.all(pend.map(function(f){
+      return mfaFetch('mfa/unenroll', 'DELETE', { factor_id: f.id }).catch(function(){ return null; });
+    }));
+    return limpar.then(function(){ return cadastrarMfa(); });
+  }).catch(function(e){ irLogin('Sem conexão com o servidor de autenticação.'); });
+}
+function cadastrarMfa(){
+  return mfaFetch('mfa/enroll', 'POST', { factor_type:'totp', friendly_name:'DagiMarquei Admin' })
+    .then(function(x){
+      if (!x.ok || !x.j) {
+        if ((x.texto || '').indexOf('404 page not found') >= 0) {
+          entrarSemMfa();
+          return;
+        }
+        var d = (x.j && (x.j.msg || x.j.error_description || x.j.message)) || (x.texto || '').replace(/\s+/g, ' ').trim() || 'erro';
+        irLogin('Não deu para iniciar o 2FA (' + d + '). Se o problema continuar, no Supabase vá em Authentication → Multi-Factor e confira o TOTP.');
+        return;
+      }
+      var t = x.j.totp || {};
+      abrirMfa({ fatorId: x.j.factor && x.j.factor.id, cadastro: true, qr: t.qr_code, segredo: t.secret });
+    })
+    .catch(function(){ irLogin('Sem conexão ao iniciar o 2FA.'); });
+}
+var mfaFator = null, mfaDesafio = null, mfaCadastro = false;
+function abrirMfa(o){
+  mfaFator = o.fatorId;
+  mfaCadastro = !!o.cadastro;
+  document.getElementById('mfa-titulo').textContent = mfaCadastro ? 'Proteja sua conta (2FA)' : 'Confirmação em duas etapas';
+  document.getElementById('mfa-sub').textContent = mfaCadastro
+    ? 'Cadastre o Google Authenticator e confirme com o primeiro código.'
+    : 'Digite o código de 6 dígitos do Google Authenticator.';
+  var cad = document.getElementById('mfa-cadastro');
+  if (mfaCadastro) {
+    var qr = o.qr || '';
+    var alvo = document.getElementById('mfa-qr');
+    if (/^</.test(qr)) alvo.innerHTML = qr;
+    else if (qr) alvo.innerHTML = '<img alt="QR" src="' + (qr.indexOf('data:') === 0 ? qr : 'data:image/svg+xml;base64,' + qr) + '">';
+    else alvo.innerHTML = '';
+    document.getElementById('mfa-segredo').textContent = o.segredo || '';
+    cad.style.display = 'block';
+  } else {
+    cad.style.display = 'none';
+  }
+  document.getElementById('mfa-voltar').textContent =
+    mfaCadastro ? 'Agora não — voltar ao login' : 'Voltar para o login';
+  document.getElementById('mfa-erro').className = 'lg-erro';
+  document.getElementById('mfa-codigo').value = '';
+  mostrar('scr-mfa');
+  document.getElementById('mfa-codigo').focus();
+}
+function confirmarMfa(){
+  var code = document.getElementById('mfa-codigo').value.replace(/\D/g, '');
+  var btn = document.getElementById('mfa-confirmar');
+  var box = document.getElementById('mfa-erro');
+  box.className = 'lg-erro';
+  if (code.length !== 6) { box.textContent = 'Digite os 6 dígitos do código.'; box.className = 'lg-erro on'; return; }
+  btn.disabled = true; btn.textContent = 'Confirmando…';
+  mfaFetch('mfa/challenge', 'POST', { factor_id: mfaFator })
+    .then(function(x){
+      if (!x.ok) throw new Error((x.j && x.j.msg) || 'desafio');
+      var cid = x.j.id || x.j.challenge_id;
+      return mfaFetch('mfa/verify', 'POST',
+        { factor_id: mfaFator, challenge_id: cid, code: code });
+    })
+    .then(function(x){
+      btn.disabled = false; btn.textContent = 'Confirmar código';
+      if (!x.ok) {
+        box.textContent = 'Código incorreto — veja o app e digite de novo.';
+        box.className = 'lg-erro on';
+        document.getElementById('mfa-codigo').value = '';
+        document.getElementById('mfa-codigo').focus();
+        return;
+      }
+      var s = x.j.access_token ? x.j : (x.j.session || null);
+      if (!s || !s.access_token) { box.textContent = 'Resposta inesperada do servidor.'; box.className = 'lg-erro on'; return; }
+      salvarSessao({
+        access_token: s.access_token, refresh_token: s.refresh_token,
+        exp_ms: Date.now() + (s.expires_in || 3600) * 1000 - 30000,
+        email: sess.email
+      });
+      entrarApp();
+    })
+    .catch(function(e){
+      btn.disabled = false; btn.textContent = 'Confirmar código';
+      box.textContent = 'Não deu para confirmar. Tente de novo em instantes.';
+      box.className = 'lg-erro on';
+    });
+}
+
+/* ---------------- abas ---------------- */
+function trocarAba(qual){
+  aba = qual;
+  ['est','fin','zap','log'].forEach(function(t){
+    document.getElementById('tab-' + t).className = 'ad-tab' + (qual === t ? ' on' : '');
+    document.getElementById('view-' + t).style.display = qual === t ? 'block' : 'none';
+  });
+  document.getElementById('fab-novo').style.display = qual === 'est' ? 'block' : 'none';
+  if (qual === 'log') carregarLog();
+  if (qual === 'fin') carregarFinanceiro();
+  if (qual === 'zap') carregarZap();
+}
+
+/* ---------------- app ---------------- */
+function entrarApp(){
+  mostrar(null);
+  trocarAba('est');
+  carregarLista();
+}
+function carregarLista(){
+  var alvo = document.getElementById('view-est');
+  alvo.innerHTML = '<div class="ad-vazio">Carregando…</div>';
+  return rpcAuth('admin_listar_estabelecimentos').then(function(r){
+    if (!r || !r.ok) {
+      if (r && r.erro === 'mfa_necessaria') { iniciarMfa(); return; }
+      alvo.innerHTML = '<div class="ad-vazio">' + esc(ERROS[r && r.erro] || 'Não deu para carregar.') + '</div>';
+      return;
+    }
+    estabs = r.estabelecimentos || [];
+    renderLista();
+  }).catch(function(e){
+    alvo.innerHTML = '<div class="ad-vazio">' + esc(msgAmigavel(e)) + '</div>';
+  });
+}
+function pillDe(est){
+  if (est.contrato_status === 'bloqueado') return '<span class="ad-pill ruim">Bloqueado</span>';
+  if (!est.operante) return '<span class="ad-pill ruim">Expirado</span>';
+  if (est.contrato_validade) return '<span class="ad-pill aten">Contrato até ' + dataBR(est.contrato_validade) + '</span>';
+  return '<span class="ad-pill ok">Operante</span>';
+}
+function renderLista(){
+  var alvo = document.getElementById('view-est');
+  if (!estabs.length) { alvo.innerHTML = '<div class="ad-vazio">Nenhum estabelecimento ainda.<br>Toque em “+ Novo estabelecimento”.</div>'; return; }
+  var h = estabs.map(function(est){
+    return '<div class="ad-card" data-slug="' + esc(est.slug) + '">' +
+      '<div class="ad-card-top"><div>' +
+        '<div class="ad-card-nome">' + esc(est.nome) + '</div>' +
+        '<div class="ad-card-slug"><a href="/b/' + esc(est.slug) + '" target="_blank" rel="noopener">/b/' + esc(est.slug) + ' ↗</a>' +
+        (est.dono_email ? ' · dono: ' + esc(est.dono_email) : '') + '</div>' +
+      '</div>' + pillDe(est) + '</div>' +
+      '<div class="ad-meta">' +
+        (est.tipo_negocio && est.tipo_negocio !== 'barbearia'
+          ? 'Tipo: <b>' + esc(TIPO_TXT[est.tipo_negocio] || est.tipo_negocio) + '</b> · ' : '') +
+        'Em 30 dias: <b>' + (est.agendamentos_30d || 0) + '</b> agendamento(s) · ' +
+        '<b>' + (est.profissionais_ativos || 0) + '</b> profissional(is) · <b>' + (est.servicos_ativos || 0) + '</b> serviço(s)' +
+        (est.onboarding ? ' · ativação <b>' + (est.onboarding.feitos || 0) + '/' + (est.onboarding.total || 6) + '</b>' : '') +
+        ' · criado em ' + dataBR((est.criado_em || '').substr(0, 10)) + '</div>' +
+      '<div class="ad-linha">' +
+        '<button class="ad-chip" data-acao="ficha">Ficha</button>' +
+        (est.contrato_status === 'bloqueado'
+          ? '<button class="ad-chip okc" data-acao="liberar">Liberar</button>'
+          : '<button class="ad-chip perigo" data-acao="bloquear">Bloquear</button>') +
+        '<button class="ad-chip" data-acao="validade">Contrato / validade</button>' +
+      '</div></div>';
+  }).join('');
+  alvo.innerHTML = h;
+  var alvo2 = alvo.querySelectorAll('[data-acao]');
+  Array.prototype.forEach.call(alvo2, function(btn){
+    var card = btn.closest('.ad-card');
+    var slug = card.getAttribute('data-slug');
+    var acao = btn.getAttribute('data-acao');
+    btn.onclick = function(){
+      if (acao === 'ficha') {
+        abrirFicha(slug);
+      } else if (acao === 'bloquear') {
+        if (!confirm('Bloquear ' + slug + '?\n\nO painel dele para de executar ações e o app do cliente deixa de agendar ("agenda fechada"). Os dados ficam intactos e voltam ao liberar.')) return;
+        contrato(slug, 'bloquear', null, btn);
+      } else if (acao === 'liberar') {
+        contrato(slug, 'liberar', null, btn);
+      } else if (acao === 'validade') {
+        abrirSheetValidade(slug);
+      }
+    };
+  });
+}
+function contrato(slug, acao, valor, btn){
+  if (btn) { btn.disabled = true; }
+  return rpcAuth('admin_alterar_contrato', { p_slug:slug, p_acao:acao, p_valor:valor })
+    .then(function(r){
+      if (btn) btn.disabled = false;
+      if (!r || !r.ok) { toast(ERROS[r && r.erro] || 'Não deu para aplicar.', 'verm'); return; }
+      var b = r.barbearia || {};
+      toast(acao === 'bloquear' ? 'Bloqueado.' : acao === 'liberar' ? 'Liberado — já está operante.' : 'Contrato atualizado: até ' + dataBR(b.contrato_validade) + '.', 'verde');
+      return carregarLista();
+    })
+    .catch(function(e){
+      if (btn) btn.disabled = false;
+      toast(msgAmigavel(e), 'verm');
+    });
+}
+
+/* ---------------- log ---------------- */
+function carregarLog(){
+  var alvo = document.getElementById('view-log');
+  alvo.innerHTML = '<div class="ad-vazio">Carregando…</div>';
+  return rpcAuth('admin_ver_log', { p_limite: 200 }).then(function(r){
+    if (!r || !r.ok) {
+      alvo.innerHTML = '<div class="ad-vazio">' + esc(ERROS[r && r.erro] || 'Não deu para carregar.') + '</div>';
+      return;
+    }
+    var ROTULOS = { criar_estabelecimento:'Criou estabelecimento', contrato_bloquear:'Bloqueou contrato',
+      contrato_liberar:'Liberou contrato', contrato_definir_validade:'Definiu validade', contrato_renovar_dias:'Renovou contrato',
+      admin_estabelecimento_atualizado:'Atualizou dados do estabelecimento', admin_senha_dono_redefinida:'Redefiniu senha do dono' };
+    var itens = r.log || [];
+    if (!itens.length) { alvo.innerHTML = '<div class="ad-vazio">Nada registrado ainda.</div>'; return; }
+    alvo.innerHTML = itens.map(function(it){
+      var det = '';
+      try { det = JSON.stringify(it.detalhe || {}); } catch(e){}
+      return '<div class="ad-logitem"><div style="flex:1; min-width:0;">' +
+        '<b>' + esc(ROTULOS[it.acao] || it.acao) + '</b>' +
+        '<div class="quando">' + new Date(it.criado_em).toLocaleString('pt-BR') + '</div>' +
+        '<div class="det">' + esc(det) + '</div>' +
+      '</div></div>';
+    }).join('');
+  }).catch(function(e){
+    alvo.innerHTML = '<div class="ad-vazio">' + esc(msgAmigavel(e)) + '</div>';
+  });
+}
+
+/* ---------------- folhas (form / validade / sucesso) ---------------- */
+function fecharSheetUI(){
+  document.getElementById('backdrop').classList.remove('on');
+  document.getElementById('sheet').classList.remove('on');
+}
+function abrirSheet(html){
+  var c = document.getElementById('sheet-corpo');
+  c.innerHTML = html;
+  var tit = c.querySelector('.sheet-tit');           // cabeçalho com X em TODAS as folhas
+  var cab = document.createElement('div');
+  cab.className = 'sheet-cab' + (tit ? '' : ' sem-tit');
+  if (tit) cab.appendChild(tit);
+  var x = document.createElement('button');
+  x.type = 'button'; x.className = 'sheet-x';
+  x.title = 'Fechar'; x.setAttribute('aria-label', 'Fechar');
+  x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  x.onclick = fecharSheet;
+  cab.appendChild(x);
+  c.insertBefore(cab, c.firstChild);
+  document.getElementById('backdrop').classList.add('on');
+  document.getElementById('sheet').classList.add('on');
+  empilharFechar();
+}
+var fecharProfundo = false;
+function empilharFechar(){
+  if (fecharProfundo) return;
+  fecharProfundo = true;
+  try { history.pushState({ dagi: 1 }, ''); } catch(e){}
+}
+function fecharSheet(){
+  if (fecharProfundo) { try { history.back(); return; } catch(e){} }
+  fecharSheetUI();
+}
+window.addEventListener('popstate', function(){
+  if (!fecharProfundo) return;
+  fecharProfundo = false;
+  var s = document.getElementById('sheet');
+  if (s && s.classList.contains('on')) fecharSheetUI();
+});
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape') fecharSheet();
+});
+function abrirSheetValidade(slug){
+  abrirSheet(
+    '<div class="sheet-tit">Contrato · ' + esc(slug) + '</div>' +
+    '<div class="lg-field"><label>Prazo (conta a partir de hoje, ou da validade futura)</label>' +
+      '<select id="v-prazo"><option value="30">+30 dias</option><option value="60">+60 dias</option>' +
+      '<option value="90">+90 dias</option><option value="180">+180 dias</option><option value="365">+1 ano (365)</option></select></div>' +
+    '<div class="lg-cta" id="v-renovar" style="margin-bottom:10px;">Renovar pelo prazo acima</div>' +
+    '<div class="lg-field"><label>Ou definir uma data exata</label><input id="v-data" type="date" min="' + hojeISO() + '"></div>' +
+    '<div class="lg-cta" id="v-data-ok" style="margin-bottom:10px;">Salvar data</div>' +
+    '<div class="lg-cta" id="v-nunca" style="background:#6B7280; box-shadow:none;">Sem prazo (nunca expira)</div>' +
+    '<button class="sheet-cancel" onclick="fecharSheet()" type="button">Fechar</button>'
+  );
+  document.getElementById('v-renovar').onclick = function(){
+    contrato(slug, 'renovar_dias', document.getElementById('v-prazo').value, this).then(fecharSheet);
+  };
+  document.getElementById('v-data-ok').onclick = function(){
+    var d = document.getElementById('v-data').value;
+    if (!d) { toast('Escolha a data.', 'verm'); return; }
+    contrato(slug, 'definir_validade', d, this).then(fecharSheet);
+  };
+  document.getElementById('v-nunca').onclick = function(){
+    contrato(slug, 'definir_validade', 'nunca', this).then(fecharSheet);
+  };
+}
+function abrirSheetNovo(){
+  slugTocado = false;
+  abrirSheet(
+    '<div class="sheet-tit">Novo estabelecimento</div>' +
+    '<div class="lg-field"><label>Nome do estabelecimento *</label><input id="f-nome" placeholder="Barbearia do Zé"></div>' +
+    '<div class="lg-field"><label>Endereço do app (slug) *</label><input id="f-slug" placeholder="barbearia-do-ze" style="text-transform:lowercase;"><div style="font-size:11px;color:#9CA3AF;margin-top:4px;">Fica fixo depois de criar: dagimarquei.vercel.app/b/&lt;slug&gt;</div></div>' +
+    '<div class="lg-field"><label>Tipo de negócio</label><select id="f-tipo">' + opcoesTipo('barbearia') + '</select></div>' +
+    '<div class="lg-field"><label>WhatsApp (com DDD) — opcional</label><input id="f-zap" inputmode="numeric" placeholder="(11) 91234-5678"><div style="font-size:11px;color:#9CA3AF;margin-top:4px;">Deixe em branco para o estabelecimento testar sem WhatsApp.</div></div>' +
+    '<div class="f2">' +
+      '<div class="lg-field"><label>Cor principal</label><input id="f-cor" type="color" value="#D4AF37" style="height:44px; padding:4px;"></div>' +
+      '<div class="lg-field"><label>Instagram</label><input id="f-insta" autocapitalize="none" placeholder="barbeariadoze"></div>' +
+    '</div>' +
+    '<div class="lg-field"><label>Endereço (texto)</label><input id="f-end" placeholder="Rua, número — cidade/UF"></div>' +
+    '<div class="lg-field"><label>Mensagem fora do prazo de cancelamento</label><textarea id="f-msg" placeholder="Fora do prazo, fale com a gente no WhatsApp: (11) 99999-0000."></textarea></div>' +
+    '<div class="f2">' +
+      '<div class="lg-field"><label>Prazo cancelamento (h)</label><input id="f-prazocanc" type="number" min="0" max="720" value="4"></div>' +
+      '<div class="lg-field"><label>Comissão padrão (%)</label><input id="f-comissao" type="number" min="0" max="100" value="40"></div>' +
+    '</div>' +
+    '<div class="lg-field"><label>Horário de funcionamento</label>' +
+      '<div class="hor-linha"><input type="checkbox" class="chk" id="h-seg" checked><span class="rot">Seg. a sex.</span>' +
+        '<input type="time" id="h-seg-a" value="09:00"><span>às</span><input type="time" id="h-seg-f" value="19:00"></div>' +
+      '<div class="hor-linha"><input type="checkbox" class="chk" id="h-sab" checked><span class="rot">Sábado</span>' +
+        '<input type="time" id="h-sab-a" value="08:00"><span>às</span><input type="time" id="h-sab-f" value="18:00"></div>' +
+      '<div class="hor-linha" style="border-bottom:0;"><input type="checkbox" class="chk" id="h-dom"><span class="rot">Domingo</span>' +
+        '<input type="time" id="h-dom-a" value="09:00"><span>às</span><input type="time" id="h-dom-f" value="13:00"></div>' +
+    '</div>' +
+    '<div class="lg-field"><label>E-mail do dono (acesso dele) *</label><input id="f-email" type="email" autocapitalize="none" placeholder="dono@barbearia.com"></div>' +
+    '<div class="lg-field"><label>Senha do dono * (mín. 8)</label>' +
+      '<div class="senha-box"><input id="f-senha" type="text" autocomplete="off" placeholder="Clique em gerar ou digite">' +
+      '<button class="btn-olho" id="f-gerar" type="button" style="width:auto; padding:0 10px; font-size:11px; font-weight:800; color:var(--pri-d);">GERAR</button></div></div>' +
+    '<div class="lg-field"><label>Prazo do contrato</label>' +
+      '<select id="f-contrato"><option value="30">30 dias</option><option value="60">60 dias</option>' +
+      '<option value="90" selected>90 dias</option><option value="180">180 dias</option><option value="365">1 ano</option>' +
+      '<option value="">Sem prazo (por enquanto)</option></select></div>' +
+    '<div class="lg-cta" id="f-criar">Criar estabelecimento</div>' +
+    '<button class="sheet-cancel" onclick="fecharSheet()" type="button">Cancelar</button>'
+  );
+  var fNome = document.getElementById('f-nome');
+  var fSlug = document.getElementById('f-slug');
+  fNome.addEventListener('input', function(){
+    if (!slugTocado)
+      fSlug.value = fNome.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').substr(0, 40);
+  });
+  fSlug.addEventListener('input', function(){ slugTocado = true; });
+  document.getElementById('f-gerar').onclick = function(){
+    document.getElementById('f-senha').value = gerarSenha(14);
+  };
+  document.getElementById('f-criar').onclick = criarEstabelecimento;
+}
+function horariosDoForm(){
+  var out = [];
+  function linha(chk, a, f, dia){
+    if (!document.getElementById(chk).checked) return;
+    out.push({ dia: dia, abre: document.getElementById(a).value, fecha: document.getElementById(f).value });
+  }
+  linha('h-seg', 'h-seg-a', 'h-seg-f', 1);
+  linha('h-seg', 'h-seg-a', 'h-seg-f', 2);
+  linha('h-seg', 'h-seg-a', 'h-seg-f', 3);
+  linha('h-seg', 'h-seg-a', 'h-seg-f', 4);
+  linha('h-seg', 'h-seg-a', 'h-seg-f', 5);
+  linha('h-sab', 'h-sab-a', 'h-sab-f', 6);
+  linha('h-dom', 'h-dom-a', 'h-dom-f', 0);
+  return out;
+}
+function criarEstabelecimento(){
+  var btn = document.getElementById('f-criar');
+  var dados = {
+    p_nome: document.getElementById('f-nome').value,
+    p_slug: document.getElementById('f-slug').value.trim().toLowerCase(),
+    p_whatsapp: document.getElementById('f-zap').value,
+    p_email_dono: document.getElementById('f-email').value,
+    p_senha_dono: document.getElementById('f-senha').value,
+    p_cor: document.getElementById('f-cor').value,
+    p_endereco: document.getElementById('f-end').value,
+    p_instagram: document.getElementById('f-insta').value,
+    p_mensagem: document.getElementById('f-msg').value,
+    p_prazo_cancelamento_horas: parseInt(document.getElementById('f-prazocanc').value, 10) || 0,
+    p_comissao_padrao_pct: parseFloat(document.getElementById('f-comissao').value),
+    p_horarios: horariosDoForm(),
+    p_dias_contrato: document.getElementById('f-contrato').value ? parseInt(document.getElementById('f-contrato').value, 10) : null,
+    p_tipo_negocio: document.getElementById('f-tipo').value
+  };
+  btn.disabled = true; btn.textContent = 'Criando…';
+  rpcAuth('admin_criar_estabelecimento', dados).then(function(r){
+    btn.disabled = false; btn.textContent = 'Criar estabelecimento';
+    if (!r || !r.ok) { toast(ERROS[r && r.erro] || 'Não deu para criar.', 'verm'); return; }
+    var b = r.barbearia || {};
+    abrirSheet(
+      '<div class="sheet-tit">Estabelecimento criado</div>' +
+      '<div class="sucesso-cred">' +
+        '<b>' + esc(dados.p_nome) + '</b><br>' +
+        'Vitrine: <b>/b/' + esc(b.slug) + '</b><br>' +
+        'Tipo: <b>' + esc(TIPO_TXT[b.tipo_negocio || dados.p_tipo_negocio] || 'Barbearia') + '</b><br>' +
+        'WhatsApp: <b>' + (b.whatsapp ? esc(fmtNumero(b.whatsapp)) : 'não informado (casa de teste)') + '</b><br>' +
+        'E-mail do dono: <b>' + esc(b.email_dono) + '</b><br>' +
+        'Senha: <b>' + esc(dados.p_senha_dono) + '</b>' +
+      '</div>' +
+      '<div class="cred-aviso">A senha não fica salva no sistema — copie AGORA e envie para o dono pelo WhatsApp. Ele já pode entrar no painel (dagimarquei.vercel.app/painel.html — troque pelo endereço oficial).</div>' +
+      '<div class="lg-cta" id="s-copiar">Copiar e-mail e senha</div>' +
+      '<div class="lg-cta" id="s-fechar" style="background:#6B7280; box-shadow:none; margin-top:8px;">Fechar</div>'
+    );
+    document.getElementById('s-copiar').onclick = function(){
+      var texto = 'DagiMarquei — acesso do painel\nEstabelecimento: ' + dados.p_nome +
+        '\nEndereço do app: /b/' + b.slug + '\nE-mail: ' + b.email_dono + '\nSenha: ' + dados.p_senha_dono;
+      if (navigator.clipboard && navigator.clipboard.writeText)
+        navigator.clipboard.writeText(texto).then(function(){ toast('Copiado!', 'verde'); }, function(){});
+      else toast('Segure para copiar manualmente.');
+    };
+    document.getElementById('s-fechar').onclick = function(){ fecharSheet(); carregarLista(); };
+  }).catch(function(e){
+    btn.disabled = false; btn.textContent = 'Criar estabelecimento';
+    toast(msgAmigavel(e), 'verm');
+  });
+}
+
+/* ---------------- WhatsApp API (Bloco 4 · estrutura) ----------------
+   Decisão do dono (11/12/2026): cada casa usa O SEU NÚMERO —
+   1 número = 1 conexão/instância por estabelecimento. Estrutura
+   configurável e editável pelo admin (aqui); chaves nunca saem
+   da aba para dono/funcionário. NADA é enviado ainda: quando o
+   envio for autorizado (e só se for gratuito), as funções do
+   Módulo 2 usam whatsapp_config_de() no servidor.
+   SQL 24-whatsapp-config.sql. */
+var zapDados = null;
+var PROV_TXT = { evolution_api:'Evolution API (grátis)', meta_cloud:'Meta Cloud API',
+                 zapi:'Z-API', outro:'Outro' };
+
+function fmtNumero(n){
+  var d = String(n || '').replace(/\D/g, '');
+  if (d.length < 10 || d.length > 13) return d;
+  if (d.length <= 11) d = '55' + d;                 // sem o país, completa
+  var ddd = d.substr(2, 2), rest = d.substr(4);
+  if (rest.length > 8) rest = rest.replace(/(\d{5})(\d{4})/, '$1-$2');
+  return '+55 (' + ddd + ') ' + rest;
+}
+function pillZap(c){
+  if (!c || (!c.zap_ativo && c.status_conexao === 'nao_configurado'))
+    return '<span class="ad-pill nada">Não configurada</span>';
+  if (c.status_conexao === 'conectado' && c.zap_ativo)
+    return '<span class="ad-pill ok">Conectada</span>';
+  if (c.status_conexao === 'erro') return '<span class="ad-pill ruim">Erro</span>';
+  if (c.zap_ativo) return '<span class="ad-pill aten">Ativa · aguardando conexão</span>';
+  return '<span class="ad-pill nada">Desativada</span>';
+}
+function carregarZap(){
+  var alvo = document.getElementById('zap-lista');
+  alvo.innerHTML = '<div class="ad-vazio">Carregando…</div>';
+  return rpcAuth('admin_whatsapp_listar').then(function(r){
+    if (!r || !r.ok) {
+      if (r && r.erro === 'mfa_necessaria') { iniciarMfa(); return; }
+      alvo.innerHTML = '<div class="ad-vazio">' + esc(ERROS[r && r.erro] ||
+        'Não deu para carregar. (Rodou o SQL 24? Rode e volte.)') + '</div>';
+      return;
+    }
+    zapDados = r.casas || [];
+    renderZap();
+  }).catch(function(e){
+    alvo.innerHTML = '<div class="ad-vazio">' + esc(msgAmigavel(e)) + '</div>';
+  });
+}
+function renderZap(){
+  var alvo = document.getElementById('zap-lista');
+  if (!zapDados.length) { alvo.innerHTML = '<div class="ad-vazio">Nenhum estabelecimento ainda.</div>'; return; }
+  var h = zapDados.map(function(c){
+    var meta = '';
+    if (c.numero) meta += '<b>' + esc(fmtNumero(c.numero)) + '</b>';
+    if (c.provedor) meta += (meta ? ' · ' : '') + esc(PROV_TXT[c.provedor] || c.provedor);
+    if (c.instancia) meta += (meta ? ' · ' : '') + 'instância: ' + esc(c.instancia);
+    return '<div class="ad-card" data-id="' + esc(c.id) + '">' +
+      '<div class="ad-card-top"><div>' +
+        '<div class="ad-card-nome">' + esc(c.nome) + '</div>' +
+        '<div class="ad-card-slug">' + (meta || 'Sem configuração ainda — 1 número desta casa') + '</div>' +
+      '</div>' + pillZap(c) + '</div>' +
+      '<div class="ad-linha"><button class="ad-chip" data-acao="config">Configurar</button></div>' +
+    '</div>';
+  }).join('');
+  alvo.innerHTML = h;
+  Array.prototype.forEach.call(alvo.querySelectorAll('[data-acao="config"]'), function(btn){
+    btn.onclick = function(){ abrirSheetZap(btn.closest('.ad-card').getAttribute('data-id')); };
+  });
+}
+function abrirSheetZap(id){
+  var c = null;
+  zapDados.forEach(function(x){ if (x.id === id) c = x; });
+  if (!c) return;
+  abrirSheet(
+    '<div class="sheet-tit">WhatsApp API · ' + esc(c.nome) + '</div>' +
+    '<div class="zap-aviso">Estrutura sem custo — <b>nada é enviado ainda</b>. Esta casa usa 1 número dela (1 instância). Preencha os dados do provedor e salve; o interruptor liga a casa quando o envio for autorizado.</div>' +
+    '<div class="lg-field"><label>Integração desta casa</label>' +
+      '<select id="z-ativo"><option value="n">Desativada</option><option value="s">Ativada</option></select></div>' +
+    '<div class="lg-field"><label>Provedor</label>' +
+      '<select id="z-prov"><option value="evolution_api">Evolution API (auto-hospedada grátis)</option>' +
+      '<option value="meta_cloud">Meta Cloud API (oficial)</option>' +
+      '<option value="zapi">Z-API</option><option value="outro">Outro</option></select></div>' +
+    '<div class="lg-field"><label>URL da API</label><input id="z-url" autocapitalize="none" placeholder="https://api.sua-evolution.com"></div>' +
+    '<div class="lg-field"><label>Chave da instância (api_key)</label>' +
+      '<div class="senha-box"><input id="z-key" type="password" autocomplete="off" placeholder="cole a chave">' +
+      '<button class="btn-olho" id="z-olho" type="button" aria-label="Mostrar ou esconder a chave">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>' +
+    '<div class="lg-field"><label>Instância (nome/ID — 1 por casa)</label><input id="z-inst" autocapitalize="none" placeholder="navalha-nobre"></div>' +
+    '<div class="lg-field"><label>Número conectado (com DDD)</label><input id="z-num" inputmode="numeric" placeholder="(11) 91234-5678"></div>' +
+    '<div class="lg-field"><label>Observação</label><textarea id="z-obs" placeholder="ex.: número novo a partir de 01/2027"></textarea></div>' +
+    '<div class="lg-cta" id="z-salvar">Salvar configuração</div>' +
+    '<div class="lg-cta" id="z-testar" style="background:#6B7280; box-shadow:none; margin-top:8px;">Conferir preenchimento salvo</div>' +
+    '<button class="sheet-cancel" onclick="fecharSheet()" type="button">Fechar</button>'
+  );
+  document.getElementById('z-ativo').value = c.zap_ativo ? 's' : 'n';
+  if (c.provedor) document.getElementById('z-prov').value = c.provedor;
+  document.getElementById('z-url').value = c.api_url || '';
+  document.getElementById('z-key').value = c.api_key || '';
+  document.getElementById('z-inst').value = c.instancia || '';
+  document.getElementById('z-num').value = c.numero ? fmtNumero(c.numero) : '';
+  document.getElementById('z-obs').value = c.observacao || '';
+  document.getElementById('z-olho').onclick = function(){
+    var i = document.getElementById('z-key');
+    i.type = i.type === 'password' ? 'text' : 'password';
+  };
+  document.getElementById('z-salvar').onclick = function(){ salvarZap(c, this); };
+  document.getElementById('z-testar').onclick = function(){ testarZap(c, this); };
+}
+function salvarZap(c, btn){
+  btn.disabled = true; btn.textContent = 'Salvando…';
+  rpcAuth('admin_whatsapp_salvar', {
+    p_barbearia_id: c.id,
+    p_ativo: document.getElementById('z-ativo').value === 's',
+    p_provedor: document.getElementById('z-prov').value,
+    p_api_url: document.getElementById('z-url').value.trim(),
+    p_api_key: document.getElementById('z-key').value.trim(),
+    p_instancia: document.getElementById('z-inst').value.trim(),
+    p_numero: document.getElementById('z-num').value,
+    p_observacao: document.getElementById('z-obs').value.trim()
+  }).then(function(r){
+    btn.disabled = false; btn.textContent = 'Salvar configuração';
+    if (!r || !r.ok) { toast(ERROS[r && r.erro] || 'Não deu para salvar.', 'verm'); return; }
+    toast(r.zap && r.zap.ativo ? 'Salvo — casa ativada (aguardando conexão).'
+                               : 'Salvo — integração da casa desativada.', 'verde');
+    fecharSheet();
+    return carregarZap();
+  }).catch(function(e){
+    btn.disabled = false; btn.textContent = 'Salvar configuração';
+    toast(msgAmigavel(e), 'verm');
+  });
+}
+function testarZap(c, btn){
+  btn.disabled = true; btn.textContent = 'Conferindo…';
+  rpcAuth('admin_whatsapp_testar', { p_barbearia_id: c.id }).then(function(r){
+    btn.disabled = false; btn.textContent = 'Conferir preenchimento salvo';
+    if (!r || !r.ok) { toast(ERROS[r && r.erro] || 'Não deu para conferir.', 'verm'); return; }
+    toast(r.mensagem || (r.pronto_para_envio ? 'Preenchimento completo.' : 'Faltam dados.'),
+          r.pronto_para_envio ? 'verde' : '');
+  }).catch(function(e){
+    btn.disabled = false; btn.textContent = 'Conferir preenchimento salvo';
+    toast(msgAmigavel(e), 'verm');
+  });
+}
+
+/* ---------------- Admin 2.0 — ficha do parceiro, onboarding e piloto (SQL 34) ---------------- */
+var fichaAtual = null;
+
+function abrirFicha(slug){
+  fichaAtual = null;
+  abrirSheet(
+    '<div class="sheet-tit">Ficha do parceiro</div>' +
+    '<div class="ad-vazio">Carregando ficha…</div>'
+  );
+  return rpcAuth('admin_ficha_estabelecimento', { p_slug: slug }).then(function(r){
+    if (!r || !r.ok) {
+      abrirSheet('<div class="sheet-tit">Ficha do parceiro</div>' +
+        '<div class="ad-vazio">' + esc(ERROS[r && r.erro] || 'Não deu para carregar a ficha.') + '</div>');
+      return;
+    }
+    fichaAtual = r;
+    renderFicha();
+  }).catch(function(e){
+    var m = String(e && e.message || e);
+    var velho = m.indexOf('http 404') >= 0;
+    abrirSheet('<div class="sheet-tit">Ficha do parceiro</div><div class="ad-vazio">' +
+      (velho ? 'A ficha precisa do <b>SQL 34</b> rodado no Supabase (guia docs/39).' : esc(msgAmigavel(e))) +
+      '</div>');
+  });
+}
+
+function cardPiloto(rotulo, valor){
+  return '<div class="fin-card"><span>' + rotulo + '</span><b>' + valor + '</b></div>';
+}
+
+function resumoPilotoTexto(){
+  if (!fichaAtual) return '';
+  var e = fichaAtual.estabelecimento || {};
+  var m = fichaAtual.metricas || {};
+  var o = fichaAtual.onboarding || {};
+  function reais(c){ return 'R$ ' + ((c || 0) / 100).toFixed(2).replace('.', ','); }
+  return 'DagiMarquei — resumo do piloto · ' + (e.nome || '') + ' (' + (e.slug || '') + ')\n' +
+    'Últimos 30 dias: ' + (m.ocorridos || 0) + ' horário(s) · ' + (m.atendidos || 0) + ' atendido(s) · ' +
+    (m.faltas || 0) + ' falta(s) · ' + (m.cancelados || 0) + ' cancelado(s)' +
+    (m.taxa_presenca_pct == null ? '' : ' · presença ' + m.taxa_presenca_pct + '%') + '\n' +
+    'Caixa (sem estornos): ' + reais(m.receita_30d_centavos) + ' em ' + (m.pagamentos_30d || 0) + ' pagamento(s)' +
+    (m.ticket_medio_centavos == null ? '' : ' · ticket médio ' + reais(m.ticket_medio_centavos)) + '\n' +
+    'Clientes: ' + (m.clientes_atendidos_30d || 0) + ' atendido(s) em 30 dias · ' +
+    (m.clientes_recorrentes_90d || 0) + ' recorrente(s) em 90 dias · ' +
+    (m.clientes_novos_30d || 0) + ' novo(s) em 30 dias · ' + (m.clientes_total || 0) + ' no cadastro\n' +
+    'Ativação da casa: ' + (o.feitos || 0) + ' de ' + (o.total || 6) + ' itens';
+}
+
+function renderFicha(){
+  if (!fichaAtual) return;
+  var e = fichaAtual.estabelecimento || {};
+  var o = fichaAtual.onboarding || { itens: [], feitos: 0, total: 6, pct: 0 };
+  var m = fichaAtual.metricas || {};
+  var z = fichaAtual.whatsapp_api;
+
+  var h = '<div class="sheet-tit">Ficha · ' + esc(e.nome) + '</div>' +
+    '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-4px 0 6px;">' +
+      '<span class="ad-card-slug" style="margin:0;"><a href="/b/' + esc(e.slug) + '" target="_blank" rel="noopener">/b/' + esc(e.slug) + ' ↗</a> · ' +
+        esc(TIPO_TXT[e.tipo_negocio] || e.tipo_negocio || 'Barbearia') + '</span>' + pillDe(e) +
+    '</div>';
+
+  h += '<div class="ad-sub">Ativação da casa — ' + (o.feitos || 0) + ' de ' + (o.total || 6) + ' (' + (o.pct || 0) + '%)</div>';
+  h += '<div class="onb-lista">' + (o.itens || []).map(function(it){
+    return '<div class="onb-item' + (it.feito ? ' ok' : '') + '">' +
+      '<span class="onb-mark' + (it.feito ? ' ok' : '') + '">' + (it.feito ? '✓' : '') + '</span>' +
+      '<div><b>' + esc(it.titulo) + '</b>' + (it.feito ? '' : '<small>' + esc(it.dica || '') + '</small>') + '</div></div>';
+  }).join('') + '</div>';
+
+  h += '<div class="ad-sub">Piloto · últimos 30 dias</div>' +
+    '<div class="fin-cards">' +
+      cardPiloto('Recebido no caixa', fmtPreco(m.receita_30d_centavos || 0)) +
+      cardPiloto('Atendidos', String(m.atendidos || 0)) +
+      cardPiloto('Taxa de presença', m.taxa_presenca_pct == null ? '—' : (m.taxa_presenca_pct + '%')) +
+      cardPiloto('Faltas', String(m.faltas || 0)) +
+      cardPiloto('Ticket médio', m.ticket_medio_centavos == null ? '—' : fmtPreco(m.ticket_medio_centavos)) +
+      cardPiloto('Clientes atendidos', String(m.clientes_atendidos_30d || 0)) +
+    '</div>' +
+    '<div class="piloto-nota">' + (m.ocorridos || 0) + ' horário(s) no período · ' + (m.cancelados || 0) + ' cancelado(s) · ' +
+      (m.clientes_recorrentes_90d || 0) + ' recorrente(s) em 90 dias · ' + (m.clientes_novos_30d || 0) + ' novo(s) em 30 dias<br>' +
+      'Faltas = horário passado, não cancelado e sem atendimento marcado. Receita = caixa sem estornos (RN2).</div>' +
+    '<button class="ad-chip" id="ficha-copiar-piloto" type="button" style="margin-bottom:4px;">Copiar resumo do piloto</button>';
+
+  h += '<div class="ad-sub">Dados do estabelecimento</div>' +
+    '<div class="lg-field"><label>Nome</label><input id="ficha-nome" value="' + esc(e.nome || '') + '"></div>' +
+    '<div class="lg-field"><label>Tipo de negócio</label><select id="ficha-tipo">' + opcoesTipo(e.tipo_negocio || 'barbearia') + '</select></div>' +
+    '<div class="lg-field"><label>WhatsApp (com DDD) — opcional</label><input id="ficha-zap" inputmode="numeric" value="' + esc(e.whatsapp || '') + '" placeholder="em branco = sem WhatsApp"></div>' +
+    '<div class="lg-field"><label>Endereço</label><input id="ficha-end" value="' + esc(e.endereco || '') + '"></div>' +
+    '<div class="f2"><div class="lg-field"><label>Instagram</label><input id="ficha-ig" autocapitalize="none" value="' + esc(e.instagram || '') + '"></div>' +
+      '<div class="lg-field"><label>Facebook</label><input id="ficha-fb" autocapitalize="none" value="' + esc(e.facebook || '') + '"></div></div>' +
+    '<div class="f2"><div class="lg-field"><label>Cor principal</label><input id="ficha-cor" type="color" value="' + esc(/^#[0-9A-Fa-f]{6}$/.test(e.cor_primaria || '') ? e.cor_primaria : '#D4AF37') + '" style="height:44px;padding:4px;"></div>' +
+      '<div class="lg-field"><label>Endereço fixo (slug)</label><input value="/b/' + esc(e.slug) + '" disabled></div></div>' +
+    '<div class="lg-field"><label>Mensagem fora do prazo de cancelamento</label><textarea id="ficha-msg">' + esc(e.mensagem_apos_prazo || '') + '</textarea></div>' +
+    '<button class="lg-cta" id="ficha-salvar" type="button">Salvar dados</button>';
+
+  h += '<div class="ad-sub">Acesso e contrato</div>' +
+    '<div class="zap-aviso">Dono: <b>' + esc(e.dono_email || '—') + '</b><br>' +
+      (e.contrato_validade ? 'Contrato até <b>' + dataBR(e.contrato_validade) + '</b>' : 'Sem prazo de contrato') + '</div>' +
+    '<div class="ad-linha" style="margin-top:0;">' +
+      '<button class="ad-chip" id="ficha-senha-btn" type="button">Redefinir senha do dono</button>' +
+      (e.contrato_status === 'bloqueado'
+        ? '<button class="ad-chip okc" id="ficha-liberar" type="button">Liberar acesso</button>'
+        : '<button class="ad-chip perigo" id="ficha-bloquear" type="button">Bloquear acesso</button>') +
+      '<button class="ad-chip" id="ficha-contrato-btn" type="button">Contrato / validade</button>' +
+      '<button class="ad-chip" id="ficha-zap-btn" type="button">WhatsApp API' + (z && z.zap_ativo ? ' · ativa' : '') + '</button>' +
+    '</div>' +
+    '<button class="sheet-cancel" onclick="fecharSheet()" type="button">Fechar</button>';
+
+  abrirSheet(h);
+
+  document.getElementById('ficha-copiar-piloto').onclick = function(){
+    var txt = resumoPilotoTexto();
+    if (navigator.clipboard && navigator.clipboard.writeText)
+      navigator.clipboard.writeText(txt).then(function(){ toast('Resumo do piloto copiado!', 'verde'); }, function(){ toast('Não deu para copiar — selecione manualmente.'); });
+    else toast('Copie manualmente: ' + txt);
+  };
+  document.getElementById('ficha-salvar').onclick = function(){
+    var btn = this;
+    btn.disabled = true; btn.textContent = 'Salvando…';
+    rpcAuth('admin_atualizar_estabelecimento', {
+      p_slug: e.slug,
+      p_nome: document.getElementById('ficha-nome').value,
+      p_whatsapp: document.getElementById('ficha-zap').value,
+      p_endereco: document.getElementById('ficha-end').value,
+      p_instagram: document.getElementById('ficha-ig').value,
+      p_facebook: document.getElementById('ficha-fb').value,
+      p_cor: document.getElementById('ficha-cor').value,
+      p_tipo_negocio: document.getElementById('ficha-tipo').value,
+      p_mensagem: document.getElementById('ficha-msg').value
+    }).then(function(r){
+      btn.disabled = false; btn.textContent = 'Salvar dados';
+      if (!r || !r.ok) { toast(ERROS[r && r.erro] || 'Não deu para salvar.', 'verm'); return; }
+      toast('Dados do estabelecimento salvos.', 'verde');
+      carregarLista();
+      abrirFicha(e.slug);
+    }).catch(function(err){
+      btn.disabled = false; btn.textContent = 'Salvar dados';
+      toast(msgAmigavel(err), 'verm');
+    });
+  };
+  document.getElementById('ficha-senha-btn').onclick = function(){ abrirSheetRedefinir(e.slug, e.nome, e.dono_email); };
+  document.getElementById('ficha-contrato-btn').onclick = function(){ abrirSheetValidade(e.slug); };
+  var btnBloq = document.getElementById('ficha-bloquear');
+  if (btnBloq) btnBloq.onclick = function(){
+    if (!confirm('Bloquear ' + e.slug + '?\n\nO painel dele para de executar ações e o app do cliente deixa de agendar ("agenda fechada"). Os dados ficam intactos e voltam ao liberar.')) return;
+    contrato(e.slug, 'bloquear', null, btnBloq).then(function(){ abrirFicha(e.slug); });
+  };
+  var btnLib = document.getElementById('ficha-liberar');
+  if (btnLib) btnLib.onclick = function(){
+    contrato(e.slug, 'liberar', null, btnLib).then(function(){ abrirFicha(e.slug); });
+  };
+  document.getElementById('ficha-zap-btn').onclick = function(){
+    fecharSheetUI();
+    trocarAba('zap');
+    var p = carregarZap();
+    if (p && p.then) p.then(function(){
+      var achou = null;
+      (zapDados || []).forEach(function(c){ if (c.id === e.id) achou = c; });
+      if (achou) abrirSheetZap(achou.id);
+    });
+  };
+}
+
+function abrirSheetRedefinir(slug, nome, email){
+  var nova = gerarSenha(14);
+  abrirSheet(
+    '<div class="sheet-tit">Redefinir senha do dono</div>' +
+    '<div class="zap-aviso">Casa: <b>' + esc(nome) + '</b>' + (email ? ' · <b>' + esc(email) + '</b>' : '') + '<br>' +
+      'A senha atual deixa de funcionar. A nova senha aparece uma vez e não fica salva em lugar nenhum.</div>' +
+    '<div class="lg-field"><label>Nova senha (mín. 8)</label><input id="rs-senha" type="text" autocomplete="off" value="' + esc(nova) + '"></div>' +
+    '<button class="ad-chip" id="rs-gerar" type="button" style="margin-bottom:10px;">Gerar outra senha</button>' +
+    '<button class="lg-cta" id="rs-ok" type="button">Confirmar nova senha</button>' +
+    '<button class="sheet-cancel" onclick="fecharSheet()" type="button">Cancelar</button>'
+  );
+  document.getElementById('rs-gerar').onclick = function(){
+    document.getElementById('rs-senha').value = gerarSenha(14);
+  };
+  document.getElementById('rs-ok').onclick = function(){
+    var btn = this, senha = document.getElementById('rs-senha').value;
+    if ((senha || '').length < 8) { toast('A senha precisa de 8 caracteres ou mais.', 'verm'); return; }
+    btn.disabled = true; btn.textContent = 'Salvando…';
+    rpcAuth('admin_redefinir_senha_dono', { p_slug: slug, p_senha_nova: senha }).then(function(r){
+      if (!r || !r.ok) {
+        btn.disabled = false; btn.textContent = 'Confirmar nova senha';
+        toast(ERROS[r && r.erro] || 'Não deu para redefinir.', 'verm'); return;
+      }
+      abrirSheet(
+        '<div class="sheet-tit">Senha redefinida</div>' +
+        '<div class="sucesso-cred"><b>' + esc(nome) + '</b><br>E-mail do dono: <b>' + esc(r.email_dono || email || '') + '</b><br>' +
+          'Nova senha: <b>' + esc(senha) + '</b></div>' +
+        '<div class="cred-aviso">A senha não fica salva no sistema — copie AGORA e envie ao dono.</div>' +
+        '<button class="lg-cta" id="rs-copiar" type="button">Copiar e-mail e senha</button>' +
+        '<button class="sheet-cancel" onclick="fecharSheet()" type="button">Fechar</button>'
+      );
+      document.getElementById('rs-copiar').onclick = function(){
+        var texto = 'DagiMarquei — novo acesso do painel\nEstabelecimento: ' + nome +
+          '\nEndereço do app: /b/' + slug + '\nE-mail: ' + (r.email_dono || email || '') + '\nSenha: ' + senha;
+        if (navigator.clipboard && navigator.clipboard.writeText)
+          navigator.clipboard.writeText(texto).then(function(){ toast('Copiado!', 'verde'); }, function(){});
+        else toast('Segure para copiar manualmente.');
+      };
+    }).catch(function(err){
+      btn.disabled = false; btn.textContent = 'Confirmar nova senha';
+      toast(msgAmigavel(err), 'verm');
+    });
+  };
+}
+
+/* ---------------- financeiro (Fase 5 · etapa C) ----------------
+   Mensalidade definida à mão (decisão 1) — o dinheiro chega por
+   Pix/transferência fora do sistema; aqui é a anotação.
+   Atrasada NÃO bloqueia a casa (decisão 2) — bloqueio é manual
+   na aba Estabelecimentos. SQL 17-funcoes-admin-financeiro.sql. */
+function finHoje(){
+  var h = hojeISO().split('-');
+  return { ano: +h[0], mes: +h[1] };
+}
+function somaMes(a, m, d){
+  var t = a * 12 + (m - 1) + d;
+  return { ano: Math.floor(t / 12), mes: ((t % 12) + 12) % 12 + 1 };
+}
+function rotuloMes(a, m){ return MESES_CAP[m - 1] + ' de ' + a; }
+function fmtPreco(c){ return 'R$ ' + ((c || 0) / 100).toFixed(2).replace('.', ','); }
+function parseValor(s){
+  s = String(s || '').trim().replace(/[^\d.,]/g, '');
+  if (!s) return null;
+  if (s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.');
+  else if (/\.\d{2}$/.test(s)) { /* 40.50 = decimal */ }
+  else s = s.replace(/\./g, '');
+  var v = parseFloat(s);
+  if (isNaN(v) || v < 0) return null;
+  return Math.round(v * 100);
+}
+
+function carregarFinanceiro(){
+  if (!finAno) { var hj = finHoje(); finAno = hj.ano; finMes = hj.mes; }
+  var seq = ++finSeq;
+  document.getElementById('fin-rotulo').textContent = rotuloMes(finAno, finMes);
+  document.getElementById('fin-lista').innerHTML = '<div class="ad-vazio">Carregando…</div>';
+  ['fin-t','fin-r','fin-p','fin-a'].forEach(function(id){ document.getElementById(id).textContent = '—'; });
+  return rpcAuth('admin_financeiro_do_mes', { p_ano: finAno, p_mes: finMes }).then(function(r){
+    if (seq !== finSeq) return;
+    if (!r || !r.ok) {
+      document.getElementById('fin-lista').innerHTML = '<div class="ad-vazio">' +
+        esc(ERROS[r && r.erro] || 'Não deu para carregar. (Rodou o SQL 17? Rode e toque em atualizar.)') + '</div>';
+      return;
+    }
+    finDados = r;
+    var c = r.cards || {};
+    document.getElementById('fin-t').textContent = fmtPreco(c.total_centavos);
+    document.getElementById('fin-r').textContent = fmtPreco(c.recebido_centavos);
+    document.getElementById('fin-p').textContent = fmtPreco(c.pendente_centavos);
+    document.getElementById('fin-a').textContent = fmtPreco(c.atrasado_centavos);
+    renderFinanceiro();
+  }).catch(function(e){
+    if (seq !== finSeq) return;
+    document.getElementById('fin-lista').innerHTML = '<div class="ad-vazio">' + esc(msgAmigavel(e)) + '</div>';
+  });
+}
+function pillEstado(p){
+  if (p.estado === 'atrasada') return '<span class="ad-pill ruim">Atrasada · venc. ' + dataBR(p.vencimento) + '</span>';
+  if (p.estado === 'pendente') return '<span class="ad-pill aten">Pendente</span>';
+  if (p.estado === 'pago') return '<span class="ad-pill ok">Paga · ' + dataBR(p.cobranca && p.cobranca.pago_em) + '</span>';
+  if (p.estado === 'nao_gerada') return '<span class="ad-pill nada">Sem cobrança</span>';
+  return '<span class="ad-pill nada">Sem mensalidade</span>';
+}
+function renderFinanceiro(){
+  var alvo = document.getElementById('fin-lista');
+  var ps = (finDados.parceiros || []).slice().sort(function(a, b){
+    return a.ordem !== b.ordem ? a.ordem - b.ordem : (a.nome < b.nome ? -1 : 1);
+  });
+  if (!ps.length) { alvo.innerHTML = '<div class="ad-vazio">Nenhum estabelecimento ainda.</div>'; return; }
+  var h = ps.map(function(p){
+    var mens = p.mensalidade_valor_centavos == null
+      ? 'Mensalidade não definida'
+      : fmtPreco(p.mensalidade_valor_centavos) + (p.mensalidade_dia ? ' · venc. dia ' + p.mensalidade_dia : '');
+    var cob = p.cobranca;
+    var oper = p.contrato_status === 'bloqueado' ? ' · <b>bloqueado</b>' : (p.operante ? '' : ' · <b>contrato expirado</b>');
+    var chips = '';
+    if (p.estado === 'pendente' || p.estado === 'atrasada')
+      chips += '<button class="ad-chip okc" data-acao="pago">Marcar pago</button>';
+    if (p.estado === 'pago')
+      chips += '<button class="ad-chip perigo" data-acao="reabrir">Reabrir</button>';
+    chips += '<button class="ad-chip" data-acao="mensalidade">' + (p.mensalidade_valor_centavos == null ? 'Definir mensalidade' : 'Editar mensalidade') + '</button>';
+    chips += '<button class="ad-chip" data-acao="resumo">Resumo</button>';
+    return '<div class="ad-card" data-slug="' + esc(p.slug) + '">' +
+      '<div class="ad-card-top"><div>' +
+        '<div class="ad-card-nome">' + esc(p.nome) + '</div>' +
+        '<div class="ad-card-slug">/b/' + esc(p.slug) + ' · ' + esc(mens) + oper + '</div>' +
+      '</div>' + pillEstado(p) + '</div>' +
+      (p.estado === 'pago' && cob ? '<div class="ad-meta">Pago via <b>' + esc(FORMAS_TXT[cob.forma] || cob.forma) + '</b> em ' + dataBR(cob.pago_em) + (cob.observacao ? ' — ' + esc(cob.observacao) : '') + '</div>' : '') +
+      '<div class="ad-linha">' + chips + '</div></div>';
+  }).join('');
+  alvo.innerHTML = h;
+  Array.prototype.forEach.call(alvo.querySelectorAll('[data-acao]'), function(btn){
+    var card = btn.closest('.ad-card');
+    var slug = card.getAttribute('data-slug');
+    var p = null;
+    (finDados.parceiros || []).forEach(function(x){ if (x.slug === slug) p = x; });
+    if (!p) return;
+    var acao = btn.getAttribute('data-acao');
+    if (acao === 'pago') abrirSheetPago(p);
+    else if (acao === 'reabrir') {
+      btn.onclick = function(){
+        if (!confirm('Reabrir a cobrança de ' + p.nome + ' (' + rotuloMes(finAno, finMes) + ')?\n\nEla volta para pendente e a anotação de pagamento é descartada.')) return;
+        btn.disabled = true;
+        rpcAuth('admin_financeiro_reabrir', { p_mensalidade_id: p.cobranca.id })
+          .then(function(r){
+            btn.disabled = false;
+            if (!r || !r.ok) { toast(ERROS[r && r.erro] || 'Não deu para reabrir.', 'verm'); return; }
+            toast('Cobrança reaberta — voltou para pendente.', 'verde');
+            return carregarFinanceiro();
+          })
+          .catch(function(e){ btn.disabled = false; toast(msgAmigavel(e), 'verm'); });
+      };
+    }
+    else if (acao === 'mensalidade') abrirSheetMensalidade(p);
+    else if (acao === 'resumo') abrirSheetResumo(p);
+  });
+}
+
+function abrirSheetMensalidade(p){
+  var v = p.mensalidade_valor_centavos == null ? '' : (p.mensalidade_valor_centavos / 100).toFixed(2).replace('.', ',');
+  abrirSheet(
+    '<div class="sheet-tit">Mensalidade · ' + esc(p.nome) + '</div>' +
+    '<div class="cred-aviso">Valor combinado com a casa — a cobrança é anotada à mão; nada é cobrado automaticamente.</div>' +
+    '<div class="lg-field"><label>Valor por mês (R$) — vazio = sem mensalidade</label><input id="m-valor" inputmode="decimal" placeholder="ex.: 49,90" value="' + v + '"></div>' +
+    '<div class="lg-field"><label>Dia de vencimento (1 a 28 — opcional)</label><input id="m-dia" inputmode="numeric" placeholder="ex.: 10" value="' + (p.mensalidade_dia || '') + '"></div>' +
+    '<div class="lg-cta" id="m-salvar">Salvar mensalidade</div>' +
+    (p.mensalidade_valor_centavos != null ? '<div class="lg-cta" id="m-tirar" style="background:#6B7280; box-shadow:none; margin-top:8px;">Remover mensalidade</div>' : '') +
+    '<button class="sheet-cancel" onclick="fecharSheet()" type="button">Fechar</button>'
+  );
+  document.getElementById('m-salvar').onclick = function(){
+    var bruto = document.getElementById('m-valor').value;
+    var cent = bruto.trim() === '' ? null : parseValor(bruto);
+    if (bruto.trim() !== '' && cent == null) { toast(ERROS.valor_invalido, 'verm'); return; }
+    var diaTxt = document.getElementById('m-dia').value.trim();
+    var dia = diaTxt === '' ? null : parseInt(diaTxt, 10);
+    if (cent != null && diaTxt !== '' && (!dia || dia < 1 || dia > 28)) { toast(ERROS.dia_invalido, 'verm'); return; }
+    var btn = this; btn.disabled = true; btn.textContent = 'Salvando…';
+    rpcAuth('admin_financeiro_salvar_mensalidade',
+        { p_slug: p.slug, p_valor_centavos: cent, p_dia: cent == null ? null : dia })
+      .then(function(r){
+        btn.disabled = false; btn.textContent = 'Salvar mensalidade';
+        if (!r || !r.ok) { toast(ERROS[r && r.erro] || 'Não deu para salvar.', 'verm'); return; }
+        toast(cent == null ? 'Mensalidade removida.' : 'Mensalidade salva: ' + fmtPreco(cent) + ' por mês.', 'verde');
+        fecharSheet();
+        return carregarFinanceiro();
+      })
+      .catch(function(e){ btn.disabled = false; btn.textContent = 'Salvar mensalidade'; toast(msgAmigavel(e), 'verm'); });
+  };
+  var tirar = document.getElementById('m-tirar');
+  if (tirar) tirar.onclick = function(){
+    if (!confirm('Remover a mensalidade de ' + p.nome + '? As cobranças já geradas continuam lá.')) return;
+    var btn = this; btn.disabled = true;
+    rpcAuth('admin_financeiro_salvar_mensalidade', { p_slug: p.slug, p_valor_centavos: null, p_dia: null })
+      .then(function(r){
+        btn.disabled = false;
+        if (!r || !r.ok) { toast(ERROS[r && r.erro] || 'Não deu para remover.', 'verm'); return; }
+        toast('Mensalidade removida.', 'verde');
+        fecharSheet();
+        return carregarFinanceiro();
+      })
+      .catch(function(e){ btn.disabled = false; toast(msgAmigavel(e), 'verm'); });
+  };
+}
+
+function abrirSheetPago(p){
+  var cob = p.cobranca || {};
+  abrirSheet(
+    '<div class="sheet-tit">Marcar pago · ' + esc(p.nome) + '</div>' +
+    '<div class="cred-aviso">' + rotuloMes(finAno, finMes) + ' · ' + fmtPreco(cob.valor_centavos) + ' — o dinheiro chegou por fora (Pix, transferência…); aqui é só a anotação.</div>' +
+    '<div class="lg-field"><label>Forma</label><select id="pg-forma">' +
+      '<option value="pix">Pix</option><option value="transferencia">Transferência</option>' +
+      '<option value="dinheiro">Dinheiro</option><option value="cartao">Cartão</option>' +
+      '<option value="outro">Outro</option></select></div>' +
+    '<div class="lg-field"><label>Data do pagamento</label><input id="pg-data" type="date" value="' + hojeISO() + '"></div>' +
+    '<div class="lg-field"><label>Observação (opcional)</label><input id="pg-obs" placeholder="ex.: Pix do Danilo"></div>' +
+    '<div class="lg-cta" id="pg-ok">Marcar como pago</div>' +
+    '<button class="sheet-cancel" onclick="fecharSheet()" type="button">Fechar</button>'
+  );
+  document.getElementById('pg-ok').onclick = function(){
+    var data = document.getElementById('pg-data').value;
+    if (!data) { toast('Escolha a data do pagamento.', 'verm'); return; }
+    var btn = this; btn.disabled = true; btn.textContent = 'Anotando…';
+    rpcAuth('admin_financeiro_marcar_pago', { p_mensalidade_id: cob.id,
+        p_forma: document.getElementById('pg-forma').value,
+        p_data: data,
+        p_observacao: document.getElementById('pg-obs').value.trim() || null })
+      .then(function(r){
+        btn.disabled = false; btn.textContent = 'Marcar como pago';
+        if (!r || !r.ok) { toast(ERROS[r && r.erro] || 'Não deu para anotar.', 'verm'); return; }
+        toast('Pago anotado: ' + fmtPreco(cob.valor_centavos) + '.', 'verde');
+        fecharSheet();
+        return carregarFinanceiro();
+      })
+      .catch(function(e){ btn.disabled = false; btn.textContent = 'Marcar como pago'; toast(msgAmigavel(e), 'verm'); });
+  };
+}
+
+function abrirSheetResumo(p){
+  abrirSheet('<div class="sheet-tit">Resumo · ' + esc(p.nome) + '</div>' +
+    '<div class="ad-vazio" id="rs-corpo">Carregando…</div>' +
+    '<button class="sheet-cancel" onclick="fecharSheet()" type="button">Fechar</button>');
+  rpcAuth('admin_resumo_parceiro', { p_slug: p.slug }).then(function(r){
+    var el = document.getElementById('rs-corpo');
+    if (!el) return;
+    if (!r || !r.ok) { el.className = 'ad-vazio'; el.textContent = ERROS[r && r.erro] || 'Não deu para carregar.'; return; }
+    var b = r.barbearia || {}, m = r.mensalidade || {}, a = r.agendamentos || {},
+        rc = r.receita || {}, cl = r.clientes || {}, cd = r.cadastros || {}, me = r.mes || {};
+    function linha(k, v){ return '<div class="fin-res"><span>' + k + '</span><b>' + v + '</b></div>'; }
+    var stCob = { pendente:'Pendente', cancelado:'Cancelada' }[m.cobranca_status || ''] ||
+                (m.cobranca_status === 'pago' ? 'Paga' + (m.cobranca_pago_em ? ' · ' + dataBR(m.cobranca_pago_em) : '') : 'Não gerada');
+    var h = '';
+    h += '<div class="sheet-tit" style="font-size:13px; margin:2px 0 4px;">Mês corrente (' + (MESES_CAP[me.mes - 1] || '') + ')</div>';
+    h += linha('Agendamentos no mês', a.mes || 0);
+    h += linha('Atendidos no mês', a.atendidos_mes || 0);
+    h += linha('Cancelados no mês', a.cancelados_mes || 0);
+    h += linha('Receita recebida no mês', fmtPreco(rc.mes_centavos));
+    h += linha('Clientes novos no mês', cl.novos_no_mes || 0);
+    h += '<div class="sheet-tit" style="font-size:13px; margin:14px 0 4px;">Desde o começo</div>';
+    h += linha('Agendamentos (total)', a.total || 0);
+    h += linha('Atendidos (total)', a.atendidos || 0);
+    h += linha('Cancelados (total)', a.cancelados || 0);
+    h += linha('Receita total recebida', fmtPreco(rc.total_centavos));
+    h += linha('Clientes cadastrados', cl.cadastrados || 0);
+    h += linha('Último agendamento', a.ultimo ? dataBR(String(a.ultimo).substr(0, 10)) : '—');
+    h += linha('Serviços ativos', cd.servicos_ativos || 0);
+    h += linha('Profissionais ativos', cd.profissionais_ativos || 0);
+    h += '<div class="sheet-tit" style="font-size:13px; margin:14px 0 4px;">Contrato e mensalidade</div>';
+    h += linha('Contrato', b.contrato_status === 'bloqueado' ? 'Bloqueado' : (b.operante ? 'Ativo' : 'Expirado' + (b.contrato_validade ? ' · até ' + dataBR(b.contrato_validade) : '')));
+    h += linha('Mensalidade', m.valor_centavos == null ? 'Não definida' : fmtPreco(m.valor_centavos) + (m.dia ? ' · venc. dia ' + m.dia : ''));
+    h += linha('Cobrança deste mês', stCob);
+    h += '<div class="fin-sub">Só números gerais — nenhum dado pessoal dos clientes sai daqui.</div>';
+    el.className = '';
+    el.innerHTML = h;
+  }).catch(function(e){
+    var el = document.getElementById('rs-corpo');
+    if (el) { el.className = 'ad-vazio'; el.textContent = msgAmigavel(e); }
+  });
+}
+
+function gerarMes(){
+  var rot = rotuloMes(finAno, finMes);
+  if (!confirm('Gerar as cobranças de ' + rot + '?\n\nCada casa ATIVA com mensalidade definida ganha uma cobrança pendente. Quem já tem cobrança no mês não é tocado.')) return;
+  var btn = document.getElementById('fin-gerar');
+  btn.disabled = true; btn.textContent = 'Gerando…';
+  rpcAuth('admin_financeiro_gerar_mes', { p_ano: finAno, p_mes: finMes })
+    .then(function(r){
+      btn.disabled = false; btn.textContent = 'Gerar cobranças do mês';
+      if (!r || !r.ok) { toast(ERROS[r && r.erro] || 'Não deu para gerar.', 'verm'); return; }
+      toast(r.criadas === 0
+        ? 'Nada para criar — as cobranças de ' + rot + ' já existem.'
+        : r.criadas + ' cobrança(s) criada(s) em ' + rot + '.', r.criadas === 0 ? '' : 'verde');
+      return carregarFinanceiro();
+    })
+    .catch(function(e){ btn.disabled = false; btn.textContent = 'Gerar cobranças do mês'; toast(msgAmigavel(e), 'verm'); });
+}
+
+/* ---------------- arranque ---------------- */
+function sair(){
+  if (sess) {
+    fetch(BASE + '/auth/v1/logout', { method:'POST', headers: cabAuth() }).catch(function(){});
+  }
+  irLogin('');
+}
+function boot(){
+  if (!window.DAGI_CONFIG || !window.DAGI_CONFIG.SUPABASE_URL) {
+    falha('Configuração ausente', 'O arquivo <b>config.js</b> não foi encontrado ao lado desta página.');
+    return;
+  }
+  BASE = window.DAGI_CONFIG.SUPABASE_URL.replace(/\/+$/, '');
+  KEY  = window.DAGI_CONFIG.SUPABASE_ANON_KEY;
+  var lembrado = localStorage.getItem('dagi_admin_email');
+  if (lembrado) document.getElementById('lg-email').value = lembrado;
+  sess = lerSessao();
+  if (sess) conferirAdmin();
+  else mostrar('scr-login');
+}
+
+document.getElementById('lg-entrar').onclick = entrar;
+document.getElementById('lg-senha').addEventListener('keydown', function(e){ if (e.key === 'Enter') entrar(); });
+document.getElementById('lg-email').addEventListener('keydown', function(e){ if (e.key === 'Enter') entrar(); });
+document.getElementById('lg-olho').addEventListener('click', function(){
+  var inp = document.getElementById('lg-senha');
+  var mostrarS = inp.type === 'password';
+  inp.type = mostrarS ? 'text' : 'password';
+  document.getElementById('olho-aberto').style.display = mostrarS ? 'none' : 'block';
+  document.getElementById('olho-fechado').style.display = mostrarS ? 'block' : 'none';
+  this.setAttribute('aria-label', mostrarS ? 'Ocultar senha' : 'Mostrar senha');
+});
+document.getElementById('mfa-confirmar').onclick = confirmarMfa;
+document.getElementById('mfa-codigo').addEventListener('keydown', function(e){ if (e.key === 'Enter') confirmarMfa(); });
+document.getElementById('mfa-voltar').onclick = function(){ irLogin(''); };
+
+document.getElementById('tab-est').onclick = function(){ trocarAba('est'); };
+document.getElementById('tab-fin').onclick = function(){ trocarAba('fin'); };
+document.getElementById('tab-zap').onclick = function(){ trocarAba('zap'); };
+document.getElementById('tab-log').onclick = function(){ trocarAba('log'); };
+document.getElementById('fin-ant').onclick = function(){ var nm = somaMes(finAno, finMes, -1); finAno = nm.ano; finMes = nm.mes; carregarFinanceiro(); };
+document.getElementById('fin-prox').onclick = function(){ var nm = somaMes(finAno, finMes, 1); finAno = nm.ano; finMes = nm.mes; carregarFinanceiro(); };
+document.getElementById('fin-hoje').onclick = function(){ var hj = finHoje(); finAno = hj.ano; finMes = hj.mes; carregarFinanceiro(); };
+document.getElementById('fin-gerar').onclick = gerarMes;
+document.getElementById('ad-refresh').onclick = function(){
+  if (aba === 'log') carregarLog();
+  else if (aba === 'fin') carregarFinanceiro();
+  else carregarLista();
+};
+document.getElementById('ad-sair').onclick = sair;
+document.getElementById('fail-sair').onclick = function(){ irLogin(''); };
+document.getElementById('fab-novo').onclick = abrirSheetNovo;
+document.getElementById('backdrop').onclick = fecharSheet;
+
+boot();
+</script>
+<script>if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js').catch(function(){}); }</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+# Segredos e locais — nunca commitar
+.env
+.env.*
+*.local
+*.key
+
+# Sistema
+.DS_Store
+Thumbs.db
+*.log
+
+# Dependências/gerados (o projeto é HTML estático, mas protege por prevenção)
+node_modules/
+__pycache__/
+*.pyc
+
+# Deploy local da Vercel
+.vercel/

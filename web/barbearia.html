@@ -1,0 +1,1612 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1F2937" id="meta-tema">
+<title>Agende seu horário</title>
+<meta name="description" content="Agende seu horário online em poucos toques.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap');
+
+:root { --pri:#4F46E5; --pri-d:#3730A3; --pri-soft:#EEF2FF; --pri-borda:#C7D2FE; --pri-texto:#312E81; }
+html, body { margin:0; padding:0; background:#EDEFF2; }
+body { font-family:'Montserrat', system-ui, sans-serif; color:#0A0A0A; -webkit-tap-highlight-color:transparent; }
+#app { max-width:430px; margin:0 auto; min-height:100vh; background:#fff; box-shadow:0 0 40px rgba(0,0,0,.06); display:flex; flex-direction:column; padding-bottom:calc(14px + env(safe-area-inset-bottom)); }
+* { box-sizing:border-box; }
+button { font-family:inherit; }
+.center { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:40px 24px; text-align:center; color:#737373; font-size:13px; gap:10px; min-height:60vh; }
+.center b { color:#111827; font-size:15px; }
+.spinner { width:30px; height:30px; border:3px solid #E5E5E5; border-top-color:var(--pri); border-radius:50%; animation:girar .8s linear infinite; }
+@keyframes girar { to { transform:rotate(360deg); } }
+
+/* ---------- topo da casa (home) ---------- */
+.bm-hero { background:#1F2937; color:#fff; padding:0 16px 14px; }
+.bm-hero-top { height:96px; background:linear-gradient(180deg,#3B4252,#1F2937); margin:0 -16px; display:flex; align-items:center; justify-content:center; }
+.bm-ava { width:64px; height:64px; border-radius:17px; background:linear-gradient(180deg,var(--pri),var(--pri-d)); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:22px; border:2px solid rgba(255,255,255,.35); margin-top:-32px; }
+.bm-nome { font-size:17px; font-weight:800; margin-top:8px; }
+.bm-tag { font-size:11px; color:#9CA3AF; margin-top:2px; }
+.bm-linha-top { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:10px; }
+.bm-openpill { display:inline-flex; align-items:center; gap:5px; font-size:10.5px; background:rgba(255,255,255,.12); border-radius:999px; padding:4px 11px; font-weight:600; }
+.bm-openpill .dot { width:7px; height:7px; border-radius:50%; background:#22C55E; }
+.bm-openpill.fechado .dot { background:#9CA3AF; }
+.bm-sociais { display:flex; gap:6px; }
+.bm-socbtn { width:32px; height:32px; border-radius:9px; border:0; background:rgba(255,255,255,.12); color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+.bm-corpo { padding:14px 16px 22px; }
+.bm-sect { font-size:10.5px; letter-spacing:.09em; text-transform:uppercase; color:#737373; font-weight:700; margin:16px 0 8px; }
+.bm-inforow { display:flex; justify-content:space-between; gap:10px; font-size:12px; color:#1F2937; padding:8px 2px; border-bottom:1px solid #F0F0F0; }
+.bm-inforow b { font-weight:700; color:#111827; text-align:right; }
+.bm-pricerow { display:flex; align-items:center; border-bottom:1px solid #F0F0F0; padding:9px 2px; gap:8px; }
+.bm-pricename { font-size:12.5px; font-weight:600; }
+.bm-pricedur { font-size:10px; color:#737373; }
+.bm-priceval { margin-left:auto; font-size:12.5px; font-weight:700; color:var(--pri-texto); white-space:nowrap; }
+.bm-pros { display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; }
+.bm-pro { flex:none; width:88px; text-align:center; }
+.bm-proava { width:54px; height:54px; border-radius:50%; background:var(--pri-soft); border:1px solid var(--pri-borda); display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--pri-texto); margin:0 auto 6px; font-size:15px; }
+.bm-proname { font-size:11.5px; font-weight:600; color:#1F2937; }
+.bm-prorole { font-size:10px; color:#737373; }
+.bm-cta { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; border:0; cursor:pointer; background:linear-gradient(180deg,var(--pri),var(--pri-d)); color:#fff; font-weight:700; font-size:14.5px; border-radius:12px; padding:14px 0; margin-top:18px; box-shadow:0 10px 26px -10px var(--pri); }
+.bm-ctahint { font-size:10.5px; color:#A3A3A3; text-align:center; margin-top:7px; }
+.bm-bydagi { text-align:center; font-size:9.5px; color:#B3B3B3; margin-top:16px; }
+
+/* ---------- fluxo (passos) ---------- */
+.bm-phead { display:flex; align-items:center; gap:10px; padding:calc(13px + env(safe-area-inset-top)) 14px 11px; border-bottom:1px solid #F0F0F0; position:sticky; top:0; background:#fff; z-index:5; }
+.bm-back { width:32px; height:32px; border-radius:8px; border:1px solid #E5E5E5; background:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center; color:#1F2937; }
+.bm-ptitle { font-size:14.5px; font-weight:700; }
+.bm-pstep { font-size:11px; color:#737373; margin-left:auto; font-weight:600; }
+.bm-progress { height:4px; background:#F0F0F0; }
+.bm-progress i { display:block; height:100%; width:0; background:linear-gradient(90deg,var(--pri),var(--pri-d)); border-radius:999px; transition:width .25s; }
+.bm-pane { display:none; flex:1; flex-direction:column; min-height:0; padding:14px 16px 22px; }
+.bm-pane.on { display:flex; }
+.bm-choosable { display:flex; align-items:center; gap:11px; width:100%; text-align:left; border:1.5px solid #E5E5E5; border-radius:12px; background:#fff; cursor:pointer; padding:12px; margin-bottom:8px; }
+.bm-choosable.on { border-color:var(--pri); background:var(--pri-soft); }
+.bm-ccircle { width:20px; height:20px; border-radius:50%; border:2px solid #C9C9C9; flex:none; display:flex; align-items:center; justify-content:center; color:#fff; }
+.bm-choosable.on .bm-ccircle { background:var(--pri); border-color:var(--pri); }
+.bm-ccircle svg { width:11px; height:11px; }
+.bm-cname { font-size:13px; font-weight:600; }
+.bm-cmeta { font-size:10.5px; color:#737373; margin-top:1px; }
+.bm-cprice { margin-left:auto; font-size:13px; font-weight:700; color:var(--pri-texto); white-space:nowrap; }
+.bm-cava { width:44px; height:44px; border-radius:50%; background:var(--pri-soft); border:1px solid var(--pri-borda); display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--pri-texto); font-size:14px; flex:none; }
+.bm-ava img { width:100%; height:100%; object-fit:cover; border-radius:inherit; display:block; }
+.bm-servfoto { width:46px; height:46px; border-radius:10px; overflow:hidden; flex:none; background:#F5F5F5; }
+.bm-servfoto img { width:100%; height:100%; object-fit:cover; display:block; }
+.bm-gal { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+.bm-gal > div { cursor:pointer; }
+.bm-gal img { width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:10px; display:block; }
+.bm-galleg { font-size:11px; color:#525252; margin-top:4px; line-height:1.3; text-align:center; }
+.bm-galbtn { display:flex; align-items:center; justify-content:center; gap:7px; margin:10px auto 0; width:max-content; background:rgba(255,255,255,.12); border:1px solid rgba(212,175,55,.55); color:#F3D98B; font-family:inherit; font-weight:700; font-size:13px; border-radius:999px; padding:8px 18px; cursor:pointer; }
+.bm-lb { position:fixed; inset:0; background:rgba(0,0,0,.93); display:none; align-items:center; justify-content:center; z-index:9999; padding:12px; flex-direction:column; }
+.bm-lb.on { display:flex; }
+.bm-lb img { max-width:100%; max-height:76vh; border-radius:12px; }
+.bm-lb-leg { color:#E5E7EB; font-size:13px; margin-top:10px; text-align:center; max-width:90%; line-height:1.45; }
+
+.bm-cal { border:1px solid #E5E5E5; border-radius:12px; padding:10px; }
+.bm-calhead { display:flex; justify-content:space-between; align-items:center; font-size:12.5px; font-weight:700; color:#1F2937; margin-bottom:7px; }
+.bm-calnav { width:28px; height:28px; border-radius:8px; border:1px solid #E5E5E5; background:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center; color:#1F2937; }
+.bm-calnav[disabled] { color:#D0D0D0; cursor:default; }
+.bm-calgrid { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; }
+.bm-caldow { font-size:9.5px; color:#737373; text-align:center; font-weight:600; padding-bottom:2px; }
+.bm-calday { border:0; background:#fff; border-radius:8px; font-size:11.5px; font-weight:500; color:#1F2937; padding:8px 0; cursor:pointer; }
+.bm-calday[disabled] { color:#D8D8D8; cursor:default; }
+.bm-calday.on { background:var(--pri); color:#fff; font-weight:700; }
+.bm-calmsg { font-size:11px; color:#737373; margin-top:8px; min-height:14px; }
+
+.bm-grupo b { display:block; font-size:10.5px; color:#737373; font-weight:700; letter-spacing:.06em; text-transform:uppercase; margin:12px 0 6px; }
+.bm-times { display:flex; flex-wrap:wrap; gap:6px; }
+.bm-time { border:1.5px solid #E5E5E5; background:#fff; border-radius:999px; padding:8px 14px; font-size:12.5px; font-weight:600; color:#1F2937; cursor:pointer; }
+.bm-time.on { background:linear-gradient(180deg,var(--pri),var(--pri-d)); color:#fff; border-color:transparent; }
+.bm-vazio { border:1px dashed #D4D4D4; border-radius:12px; padding:18px 14px; text-align:center; color:#737373; font-size:12px; margin-top:12px; }
+.le-form { margin-top:12px; text-align:left; }
+.le-okbox { border:1px solid #BBF7D0; background:#F0FDF4; border-radius:12px; padding:14px; color:#166534; font-size:12.5px; margin-top:12px; line-height:1.6; }
+.le-okbox b { font-size:14px; }
+.bm-resumo { border:1px solid #E5E5E5; border-radius:12px; padding:12px; margin-bottom:14px; }
+.bm-srow { display:flex; justify-content:space-between; gap:10px; font-size:12px; color:#1F2937; padding:4px 0; }
+.bm-srow b { font-weight:700; text-align:right; }
+.bm-campo { margin-bottom:11px; }
+.bm-campo label { display:block; font-size:11px; font-weight:700; color:#374151; margin-bottom:5px; }
+.bm-campo input, .bm-campo textarea { width:100%; border:1.5px solid #E5E5E5; border-radius:10px; padding:11px 12px; font-family:inherit; font-size:13.5px; color:#0A0A0A; outline:none; background:#fff; }
+.bm-campo input:focus, .bm-campo textarea:focus { border-color:var(--pri); }
+.bm-campo .erro-campo { display:none; font-size:10.5px; color:#DC2626; margin-top:4px; }
+.bm-campo.ruim input { border-color:#F87171; }
+.bm-campo.ruim .erro-campo { display:block; }
+.bm-campo textarea { resize:none; height:64px; }
+.bm-nota { display:flex; gap:8px; font-size:10.5px; color:#92400E; background:#FDF3DC; border:1px solid #F2DEB6; border-radius:10px; padding:9px 11px; margin-top:4px; line-height:1.45; }
+.bm-lgpd { font-size:10px; color:#A3A3A3; margin-top:10px; text-align:center; }
+.bm-next { display:flex; align-items:center; justify-content:center; gap:7px; width:100%; border:0; border-radius:11px; padding:14px 0; font-size:14.5px; font-weight:700; cursor:pointer; background:linear-gradient(180deg,var(--pri),var(--pri-d)); color:#fff; box-shadow:0 10px 26px -10px var(--pri); margin-top:14px; }
+.bm-next[disabled] { background:#E5E5E5; color:#A3A3A3; cursor:default; box-shadow:none; }
+.bm-totalrow { display:flex; justify-content:space-between; font-size:12px; color:#737373; margin-bottom:10px; }
+.bm-totalrow b { color:#0A0A0A; font-size:14px; }
+
+/* ---------- sucesso ---------- */
+.bm-bigcheck { width:74px; height:74px; border-radius:50%; background:linear-gradient(180deg,var(--pri),var(--pri-d)); color:#fff; display:flex; align-items:center; justify-content:center; margin:14px auto 12px; box-shadow:0 12px 30px -10px var(--pri); }
+.bm-succ-title { text-align:center; font-size:17px; font-weight:800; color:#111827; }
+.bm-succ-sub { text-align:center; font-size:12px; color:#737373; margin:6px 0 14px; line-height:1.5; }
+.bm-chiprow { display:flex; gap:7px; justify-content:center; flex-wrap:wrap; margin-top:12px; }
+.bm-chipbtn { display:flex; align-items:center; gap:6px; border:1px solid #E5E5E5; background:#fff; border-radius:999px; padding:9px 14px; font-size:12px; font-weight:600; color:#1F2937; cursor:pointer; }
+.bm-chipbtn.zap { background:#25D366; border-color:#25D366; color:#fff; }
+.bm-linkbox { border:1px dashed var(--pri-borda); background:var(--pri-soft); border-radius:12px; padding:11px 12px; margin-top:14px; }
+.bm-linkbox b { font-size:11px; color:var(--pri-texto); display:block; margin-bottom:4px; }
+.bm-linkbox span { font-size:10.5px; color:#4B5563; word-break:break-all; display:block; }
+
+/* ---------- fidelidade no comprovante (docs/34) ---------- */
+.bm-fid-selo{background:#FEF9C3;border:1px solid #FDE68A;border-radius:12px;padding:10px 12px;font-size:12.5px;color:#713F12;margin:10px 0;line-height:1.5;}
+.bm-pixbox{background:#ECFDF5;border:1px solid #A7F3D0;border-radius:12px;padding:10px 12px;font-size:12.5px;color:#065F46;margin:10px 0;line-height:1.5;}
+.bm-pix-chave{background:#FFFFFF;border:1px dashed #6EE7B7;border-radius:10px;padding:8px 10px;margin:8px 0;font-weight:700;letter-spacing:.3px;word-break:break-all;}
+
+/* ---------- acompanhamento (?ag=token, Fase 4B) ---------- */
+#scr-consulta { display:none; }
+.bm-cons { padding:16px 16px 28px; }
+.bm-cons-nome { display:flex; align-items:center; gap:10px; margin-bottom:4px; }
+.bm-cons-ava { width:40px; height:40px; border-radius:12px; background:var(--pri-soft); border:1.5px solid var(--pri-borda); color:var(--pri-texto); font-weight:800; display:flex; align-items:center; justify-content:center; font-size:15px; }
+.bm-cons-casa { font-weight:800; font-size:16px; color:#111827; }
+.bm-cons-por { font-size:12px; color:#737373; }
+.bm-cons-pill { display:inline-block; border-radius:999px; padding:5px 12px; font-size:12px; font-weight:800; margin:10px 0 14px; }
+.bm-cons-pill.ok { background:#ECFDF5; color:#047857; }
+.bm-cons-pill.canc { background:#FEF2F2; color:#B91C1C; }
+.bm-sinal { border-radius:14px; padding:12px 14px; font-size:13px; font-weight:600; margin:0 0 14px; line-height:1.5; }
+.bm-sinal.s-c { background:#ECFDF5; color:#047857; }
+.bm-sinal.s-p { background:#FFFBEB; color:#92400E; }
+.bm-sinal.s-r { background:#FEF2F2; color:#B91C1C; }
+.bm-sinal-btns { display:flex; gap:8px; margin-top:10px; }
+.bm-sinal-btns button { flex:1; border:0; border-radius:12px; padding:11px 0; font-size:13.5px; font-weight:800; font-family:inherit; cursor:pointer; }
+.bm-sinal-yes { background:#059669; color:#fff; }
+.bm-sinal-no { background:#fff; color:#B91C1C; box-shadow:inset 0 0 0 1.5px #FECACA; }
+.bm-sinal-nota { font-size:11px; font-weight:600; opacity:.85; margin-top:8px; }
+.bm-sinal a { color:inherit; font-weight:800; }
+.bm-cons-pill.done { background:#EFF6FF; color:#1D4ED8; }
+.bm-cons-acoes { display:flex; gap:8px; margin-top:14px; }
+.bm-cons-acoes button { flex:1; border:0; border-radius:12px; padding:13px 0; font-family:inherit; font-size:13.5px; font-weight:700; cursor:pointer; }
+.bm-cons-rm { background:linear-gradient(180deg,#6366F1,#4338CA); color:#fff; }
+.bm-cons-ca { background:#FEF2F2; color:#B91C1C; border:1.5px solid #FECACA; }
+.bm-cons-wa { background:#25D366; color:#fff; }
+.bm-cons-sec { background:#F5F5F5; color:#1F2937; }
+.bm-cons-nota { font-size:11.5px; color:#A3A3A3; text-align:center; margin-top:12px; line-height:1.5; }
+.bm-cons-bloq { background:#FFF7ED; border:1.5px solid #FED7AA; color:#9A3412; font-size:12.5px; font-weight:600; border-radius:12px; padding:11px 13px; margin-bottom:14px; line-height:1.5; }
+.bm-cons-slots { display:grid; grid-template-columns:repeat(4,1fr); gap:7px; }
+.bm-cons-slot { border:1.5px solid #E5E5E5; background:#fff; border-radius:10px; padding:10px 0; font-family:inherit; font-size:13px; font-weight:700; color:#374151; cursor:pointer; }
+.bm-cons-slot.on { background:var(--pri); border-color:var(--pri); color:#fff; }
+.bm-cons-slot:disabled { opacity:.45; cursor:default; }
+.bm-cons-dianav { display:flex; align-items:center; justify-content:space-between; margin:14px 0 10px; }
+.bm-cons-dianav b { font-size:13.5px; color:#111827; }
+.bm-calnav { border:1px solid #E5E5E5; background:#fff; border-radius:10px; width:34px; height:34px; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+
+/* ---------- Meus agendamentos (Fase 4C) ---------- */
+.bm-cta2 { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; cursor:pointer; background:#fff; border:1.5px solid var(--pri-borda,#E5E5E5); color:var(--pri-texto,#1F2937); font-family:inherit; font-weight:700; font-size:13.5px; border-radius:12px; padding:12px 0; margin-top:10px; }
+.bm-meus-item { border:1px solid #E5E5E5; border-radius:12px; padding:12px 13px; margin-bottom:10px; background:#fff; }
+.bm-meus-topo { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.bm-meus-qual { font-size:13px; font-weight:700; color:#0A0A0A; }
+.bm-meus-quando { font-size:12.5px; color:#374151; margin-top:4px; }
+.bm-meus-quem { font-size:11.5px; color:#737373; margin-top:2px; }
+.bm-cons-pill.passou { background:#F5F5F5; color:#737373; }
+.bm-meus-acao { margin-top:9px; width:100%; justify-content:center; }
+
+/* ---------- toast ---------- */
+#toast { position:fixed; left:50%; bottom:calc(26px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(20px); max-width:340px; width:calc(100% - 40px); background:#1F2937; color:#fff; font-size:12.5px; font-weight:600; padding:12px 15px; border-radius:11px; opacity:0; pointer-events:none; transition:all .25s; text-align:center; z-index:50; line-height:1.45; }
+#toast.on { opacity:1; transform:translateX(-50%) translateY(0); }
+#toast.ruim { background:#B91C1C; }
+#toast.bom { background:#15803D; }
+</style>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DagiMarquei">
+</head>
+<body>
+<div id="app">
+
+  <!-- carregando -->
+  <div id="scr-load" class="center">
+    <div class="spinner"></div>
+    <div>Carregando…</div>
+  </div>
+
+  <!-- problema (config / rede / não encontrada) -->
+  <div id="scr-fail" class="center" style="display:none">
+    <div id="fail-ico" style="font-size:34px"> &#128269; </div>
+    <b id="fail-titulo">Ops.</b>
+    <div id="fail-texto">Não foi possível carregar.</div>
+    <button class="bm-chipbtn" onclick="location.reload()">Tentar de novo</button>
+  </div>
+
+  <!-- acompanhamento do agendamento (?ag=token — Fase 4B) -->
+  <div id="scr-consulta" style="display:none; flex:1; flex-direction:column;">
+    <div class="bm-phead">
+      <button class="bm-back" id="co-home" aria-label="Voltar para o início">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="bm-ptitle">Meu agendamento</div>
+      <div class="bm-pstep" id="co-tag">…</div>
+    </div>
+    <div class="bm-cons" id="co-corpo"></div>
+  </div>
+
+  <!-- meus agendamentos (Fase 4C): lista por WhatsApp — SÓ MOSTRA -->
+  <div id="scr-meus" style="display:none; flex:1; flex-direction:column;">
+    <div class="bm-phead">
+      <button class="bm-back" id="mu-home" aria-label="Voltar para o início">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="bm-ptitle">Meus agendamentos</div>
+      <div class="bm-pstep" id="mu-tag">…</div>
+    </div>
+    <div class="bm-corpo" id="mu-corpo">
+      <div class="bm-sect" style="margin-top:2px">Seu WhatsApp</div>
+      <div class="bm-campo" id="mu-c-tel">
+        <label for="mu-tel">O número que você usou para agendar (com DDD)</label>
+        <input id="mu-tel" type="tel" inputmode="numeric" autocomplete="tel" placeholder="(11) 91234-5678">
+        <div class="erro-campo">Telefone incompleto. Use DDD + número.</div>
+      </div>
+      <button class="bm-cta" id="mu-ver" type="button" style="margin-top:6px;">Ver meus horários</button>
+      <div id="mu-resultado"></div>
+    </div>
+  </div>
+
+  <!-- home -->
+  <div id="scr-home" style="display:none; flex:1; flex-direction:column;">
+    <div class="bm-hero">
+      <div class="bm-hero-top"></div>
+      <div style="display:flex; justify-content:center;"><div class="bm-ava" id="h-ava">?</div></div>
+      <div style="text-align:center;">
+        <div class="bm-nome" id="h-nome">…</div>
+        <div class="bm-tag" id="h-tipo" style="display:none;"></div>
+        <div class="bm-tag" id="h-end">…</div>
+      </div>
+      <div class="bm-linha-top">
+        <span class="bm-openpill" id="h-open"><span class="dot"></span><span id="h-open-txt">…</span></span>
+        <div class="bm-sociais">
+          <button class="bm-socbtn" id="h-zap" title="WhatsApp" aria-label="WhatsApp">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.149-.174.198-.298.297-.497.1-.198.05-.371-.025-.52-.074-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413"/></svg>
+          </button>
+          <button class="bm-socbtn" id="h-insta" title="Instagram" aria-label="Instagram">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.8" y="2.8" width="18.4" height="18.4" rx="5.2"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor" stroke="none"/></svg>
+          </button>
+        </div>
+      </div>
+      <button class="bm-galbtn" id="h-ver-galeria" type="button" style="display:none">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.6"/><path d="M5.5 18.5l4.8-5.2a1.6 1.6 0 0 1 2.4 0l4.8 5.2"/></svg>
+        Ver galeria
+      </button>
+    </div>
+    <div class="bm-corpo">
+      <div class="bm-sect">Horários de funcionamento</div>
+      <div id="h-horarios"></div>
+      <div class="bm-sect">Serviços e preços</div>
+      <div id="h-servicos"></div>
+      <div class="bm-sect">Nosso time</div>
+      <div class="bm-pros" id="h-pros"></div>
+      <div id="h-galeria-wrap" style="display:none">
+        <div class="bm-sect">Galeria</div>
+        <div class="bm-gal" id="h-galeria"></div>
+      </div>
+      <div id="h-trabalhos-wrap" style="display:none">
+        <div class="bm-sect">Trabalhos da casa — antes e depois de verdade</div>
+        <div class="bm-gal" id="h-trabalhos"></div>
+      </div>
+      <div id="h-politica"></div>
+      <button class="bm-cta" id="h-agendar">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>
+        Agendar meu horário
+      </button>
+      <div class="bm-ctahint">Confirmação na hora · sem cadastro · sem custo</div>
+      <button class="bm-cta2" id="h-meus" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.9-4.8 5.5-4.8s4.9 1.8 5.5 4.8"/><circle cx="16.5" cy="9.5" r="2.4"/><path d="M15.5 13.9c2.2.2 4 1.7 4.6 4.1"/></svg>
+        Meus agendamentos
+      </button>
+      <button class="bm-cta2" id="h-instalar" type="button" style="display:none">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
+        Instalar app da casa
+      </button>
+      <div class="bm-bydagi">Agendamento online por DagiMarquei</div>
+    </div>
+  </div>
+
+  <!-- fluxo -->
+  <div id="scr-fluxo" style="display:none; flex:1; flex-direction:column;">
+    <div class="bm-phead">
+      <button class="bm-back" id="f-back" aria-label="Voltar">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="bm-ptitle" id="f-titulo">Serviço</div>
+      <div class="bm-pstep" id="f-passo">1 de 4</div>
+    </div>
+    <div class="bm-progress"><i id="f-barra"></i></div>
+
+    <!-- passo 1: serviço -->
+    <div class="bm-pane on" id="pe-1">
+      <div class="bm-sect" style="margin-top:2px">Escolha o serviço</div>
+      <div id="f-servicos"></div>
+    </div>
+
+    <!-- passo 2: profissional -->
+    <div class="bm-pane" id="pe-2">
+      <div class="bm-sect" style="margin-top:2px">Com quem você quer atender?</div>
+      <div id="f-pros"></div>
+    </div>
+
+    <!-- passo 3: data e hora -->
+    <div class="bm-pane" id="pe-3">
+      <div class="bm-cal">
+        <div class="bm-calhead">
+          <button class="bm-calnav" id="cal-ant" aria-label="Mês anterior"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg></button>
+          <span id="cal-mes">…</span>
+          <button class="bm-calnav" id="cal-prox" aria-label="Próximo mês"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+        <div class="bm-calgrid" id="cal-grid"></div>
+      </div>
+      <div class="bm-calmsg" id="cal-msg"></div>
+      <div id="f-horarios"></div>
+    </div>
+
+    <!-- passo 4: seus dados -->
+    <div class="bm-pane" id="pe-4">
+      <div class="bm-resumo" id="f-resumo"></div>
+      <div class="bm-campo" id="c-nome">
+        <label for="i-nome">Seu nome</label>
+        <input id="i-nome" type="text" autocomplete="name" maxlength="100" placeholder="Ex.: João da Silva">
+        <div class="erro-campo">Escreva seu nome (pelo menos 2 letras).</div>
+      </div>
+      <div class="bm-campo" id="c-tel">
+        <label for="i-tel">WhatsApp com DDD</label>
+        <input id="i-tel" type="tel" inputmode="numeric" autocomplete="tel" placeholder="(11) 91234-5678">
+        <div class="erro-campo">Telefone incompleto. Use DDD + número.</div>
+      </div>
+      <div class="bm-campo">
+        <label for="i-obs">Alguma observação? <span style="color:#A3A3A3; font-weight:500">(opcional)</span></label>
+        <textarea id="i-obs" maxlength="300" placeholder="Ex.: primeira vez, quero degradê baixo"></textarea>
+      </div>
+      <div class="bm-nota" id="f-politica"></div>
+      <div class="bm-lgpd">Pedimos só o necessário: nome e telefone (Lei Geral de Proteção de Dados).</div>
+      <div class="bm-totalrow" style="margin-top:12px"><span>Total a pagar</span><b id="f-total">—</b></div>
+      <button class="bm-next" id="f-confirmar">Confirmar agendamento</button>
+    </div>
+
+    <!-- passo 5: sucesso -->
+    <div class="bm-pane" id="pe-5" style="align-items:stretch">
+      <div class="bm-bigcheck">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4 10-10"/></svg>
+      </div>
+      <div class="bm-succ-title">Horário marcado!</div>
+      <div class="bm-succ-sub" id="s-sub">…</div>
+      <div class="bm-resumo" id="s-resumo"></div>
+      <div class="bm-linkbox">
+        <b>Guarde este link — ele é o comprovante do seu horário</b>
+        <span id="s-link">…</span>
+      </div>
+      <div class="bm-chiprow">
+        <button class="bm-chipbtn" id="s-copiar">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+          Copiar comprovante
+        </button>
+        <button class="bm-chipbtn" id="s-cal">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          Adicionar ao calendário
+        </button>
+        <button class="bm-chipbtn zap" id="s-zap">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.149-.174.198-.298.297-.497.1-.198.05-.371-.025-.52-.074-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413"/></svg>
+          Avisar por WhatsApp
+        </button>
+      </div>
+      <button class="bm-next" id="s-novo" style="margin-top:16px">Fazer novo agendamento</button>
+    </div>
+  </div>
+
+</div>
+<div id="toast"></div>
+<div id="lightbox" class="bm-lb"><img id="lb-img" alt=""><div class="bm-lb-leg" id="lb-leg"></div></div>
+<noscript><div style="padding:30px; text-align:center; font-family:sans-serif">Ative o JavaScript para agendar seu horário.</div></noscript>
+
+<script>
+/* ============================================================
+   DAGIMARQUEI — barbearia.html (app do cliente, Fase 2)
+   Servidor = autoridade (D2.6-3): toda disponibilidade e toda
+   gravação passam pelas funções do banco
+   (calcular_horarios_livres / criar_agendamento_publico).
+   ============================================================ */
+
+/* ---------- carrega config.js (serve no /b/<slug> e no arquivo local) ---------- */
+(function carregarConfig(){
+  var sobB = location.pathname.indexOf('/b/') === 0;
+  var s = document.createElement('script');
+  s.src = sobB ? '/config.js' : 'config.js';
+  s.onload  = function(){ if (window.DAGI_CONFIG) boot(); else falhaConfig(); };
+  s.onerror = function(){ falhaConfig(); };
+  document.head.appendChild(s);
+})();
+function falhaConfig(){
+  document.getElementById('scr-load').style.display = 'none';
+  document.getElementById('scr-fail').style.display = 'flex';
+  document.getElementById('fail-titulo').textContent = 'Configuração faltando';
+  document.getElementById('fail-texto').textContent =
+    'O arquivo config.js não foi encontrado junto desta página. Publique config.js (com o endereço e a chave do Supabase) no mesmo lugar que barbearia.html.';
+  document.getElementById('fail-ico').innerHTML = '&#9888;';
+}
+
+/* ---------- estado ---------- */
+var BASE, KEY, slug, bar, servicos = [], pros = [], executa = {};
+var galeria = [];   // fotos do site (galeria_fotos — SQL 27)
+var trabalhos = []; // antes/depois publicados (SQL 31)
+var sel = { servico:null, profissional:null, dataKey:null, dataDow:null, hora:null };
+var cal = { y:0, m:0 };
+var DIAS = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+var DIAS3 = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+var MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+var JANELA_DIAS = 30;
+
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function pad(n){ return (n < 10 ? '0' : '') + n; }
+function fmtPreco(c){ return 'R$ ' + (c/100).toFixed(2).replace('.', ','); }
+function iniciais(nome){
+  var p = String(nome||'?').trim().split(/\s+/);
+  return ((p[0]||'')[0] || '?').toUpperCase() + (p.length > 1 ? (p[p.length-1][0]||'').toUpperCase() : '');
+}
+function hm(t){ var a = String(t).split(':'); return (+a[0])*60 + (+a[1]); }
+function toast(msg, tipo){
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'on' + (tipo ? ' ' + tipo : '');
+  clearTimeout(t._tm); t._tm = setTimeout(function(){ t.className = ''; }, 4200);
+}
+function mostrar(id){
+  ['scr-load','scr-fail','scr-home','scr-fluxo','scr-consulta','scr-meus'].forEach(function(x){
+    document.getElementById(x).style.display = 'none';
+  });
+  var el = document.getElementById(id);
+  el.style.display = 'flex';
+  window.scrollTo(0, 0);
+  telaAtual = id;
+}
+
+/* ---------- voltar (botões + tecla Voltar do celular) — 04/12 ----------
+   O Voltar do celular acompanha o app: recua uma etapa do agendamento,
+   sai de «Meus agendamentos» para a home — e só fecha o app na home. */
+var telaAtual = 'scr-home', passoAtual = 1, profundo = false;
+function empilhar(){
+  if (profundo) return;
+  profundo = true;
+  try { history.pushState({ dagi: 1 }, ''); } catch(e){}
+}
+function voltarTela(){
+  if (profundo) { try { history.back(); return; } catch(e){} }
+  mostrar('scr-home');
+}
+window.addEventListener('popstate', function(){
+  if (!profundo) return;                 // nada empilhado — deixa o app fechar
+  profundo = false;
+  if (telaAtual === 'scr-fluxo' && passoAtual >= 2 && passoAtual <= 4) {
+    trocarPasso(passoAtual - 1);         // volta uma etapa do agendamento
+    empilhar();                          // e continua com um voltar guardado
+    return;
+  }
+  mostrar('scr-home');                   // meus agendamentos / etapa 1 / sucesso
+});
+
+/* ---------- API ---------- */
+function cab(){ return { apikey: KEY, Authorization: 'Bearer ' + KEY }; }
+function apiGet(caminho){
+  return fetch(BASE + caminho, { headers: cab() }).then(function(r){
+    if (!r.ok) throw new Error('http ' + r.status);
+    return r.json();
+  });
+}
+function rpc(fn, corpo){
+  return fetch(BASE + '/rest/v1/rpc/' + fn, {
+    method:'POST',
+    headers: Object.assign({ 'Content-Type':'application/json' }, cab()),
+    body: JSON.stringify(corpo)
+  }).then(function(r){
+    if (!r.ok) return r.text().then(function(t){ throw new Error('http ' + r.status + ' ' + t); });
+    return r.json();
+  });
+}
+
+/* ---------- tempo no fuso da barbearia ---------- */
+function agoraNoFuso(){
+  var p = new Intl.DateTimeFormat('pt-BR', {
+    timeZone: bar.fuso, weekday:'short', year:'numeric', month:'2-digit', day:'2-digit',
+    hour:'2-digit', minute:'2-digit', hour12:false
+  }).formatToParts(new Date());
+  var o = {}; p.forEach(function(x){ o[x.type] = x.value; });
+  var wd = o.weekday.toLowerCase().replace('.', '');
+  var dow = {'dom':0,'seg':1,'ter':2,'qua':3,'qui':4,'sex':5,'sab':6,'s\u00e1b':6}[wd];
+  if (dow === undefined) dow = 0;
+  return { dow:dow, hora:+o.hour % 24, min:+o.minute,
+           key:o.year + '-' + o.month + '-' + o.day };
+}
+function somaDiasKey(key, n){
+  var a = key.split('-');
+  var d = new Date(Date.UTC(+a[0], +a[1]-1, +a[2]) + n*86400000);
+  return d.getUTCFullYear() + '-' + pad(d.getUTCMonth()+1) + '-' + pad(d.getUTCDate());
+}
+function dowDeKey(key){
+  var a = key.split('-');
+  return new Date(Date.UTC(+a[0], +a[1]-1, +a[2])).getUTCDay();
+}
+function dataBonita(key){
+  var a = key.split('-');
+  return DIAS3[dowDeKey(key)] + ', ' + (+a[2]) + '/' + (+a[1]);
+}
+function casaAbreNoDow(dow){
+  return (bar.horarios_funcionamento || []).some(function(e){ return +e.dia === dow; });
+}
+function statusCasa(){
+  var a = agoraNoFuso(), agoraMin = a.hora*60 + a.min;
+  var hj = (bar.horarios_funcionamento || []).filter(function(e){ return +e.dia === a.dow; })
+    .sort(function(x,y){ return hm(x.abre) - hm(y.abre); });
+  for (var i=0; i<hj.length; i++){
+    if (agoraMin >= hm(hj[i].abre) && agoraMin < hm(hj[i].fecha))
+      return { aberto:true, txt:'Aberto agora \u00b7 fecha \u00e0s ' + hj[i].fecha };
+  }
+  for (var k=1; k<=7; k++){
+    var d = (a.dow + k) % 7;
+    var e = (bar.horarios_funcionamento || []).filter(function(x){ return +x.dia === d; })
+      .sort(function(x,y){ return hm(x.abre) - hm(y.abre); })[0];
+    if (e) return { aberto:false, txt:'Fechado \u00b7 abre ' + (k===1 ? 'amanh\u00e3' : DIAS3[d]) + ' \u00e0s ' + e.abre };
+  }
+  return { aberto:false, txt:'Fechado' };
+}
+
+/* ---------- arranque ---------- */
+function boot(){
+  BASE = window.DAGI_CONFIG.SUPABASE_URL.replace(/\/+$/, '');
+  KEY  = window.DAGI_CONFIG.SUPABASE_ANON_KEY;
+  slug = acharSlug();
+  var agTok0 = new URLSearchParams(location.search).get('ag');
+  if (agTok0) { bootConsulta(agTok0); return; }   // Fase 4B: link do agendamento
+  if (!slug) { falha('Casa não informada', 'Este endereço precisa apontar para um estabelecimento (ex.: /b/nome-da-casa).'); return; }
+  carregarDados().then(renderHome).catch(function(e){
+    if (e && e.message === 'parar') return;   // tela de agenda fechada já exibida
+    falha('Casa não encontrada', 'Confira o endereço (slug) ou se a casa está ativa. (' + esc(e.message) + ')');
+  });
+}
+function acharSlug(){
+  var q = new URLSearchParams(location.search);
+  if (q.get('slug')) return q.get('slug');
+  var m = location.pathname.match(/^\/b\/([a-z0-9][a-z0-9-]*)/i);
+  if (m) return m[1];
+  if (location.protocol === 'file:' || /(localhost|127\.0\.0\.1)/.test(location.hostname)) return 'navalha-nobre';
+  return null;
+}
+function falha(titulo, texto){
+  document.getElementById('scr-load').style.display = 'none';
+  document.getElementById('scr-fail').style.display = 'flex';
+  document.getElementById('fail-titulo').textContent = titulo;
+  document.getElementById('fail-texto').innerHTML = texto;
+}
+function carregarDados(){
+  var qs = 'slug=eq.' + encodeURIComponent(slug);
+  var sels = [
+    '&select=id,nome,slug,cor_primaria,whatsapp,endereco,instagram,horarios_funcionamento,prazo_cancelamento_horas,mensagem_apos_prazo,fuso,ativo,contrato_status,contrato_validade,logo_url,capa_url,tipo_negocio,pix_chave,sinal_valor_centavos',
+    '&select=id,nome,slug,cor_primaria,whatsapp,endereco,instagram,horarios_funcionamento,prazo_cancelamento_horas,mensagem_apos_prazo,fuso,ativo,contrato_status,contrato_validade',
+    '&select=id,nome,slug,cor_primaria,whatsapp,endereco,instagram,horarios_funcionamento,prazo_cancelamento_horas,mensagem_apos_prazo,fuso,ativo'
+  ];
+  function tentarBar(i){
+    return apiGet('/rest/v1/barbearias?' + qs + sels[i]).catch(function(e){
+      // coluna ausente (SQL 09/27 ainda não rodado) → segue básico
+      if (String(e && e.message || '').indexOf('http 400') >= 0 && i + 1 < sels.length) return tentarBar(i + 1);
+      throw e;
+    });
+  }
+  return tentarBar(0).then(function(l){
+      if (!l.length || !l[0].ativo) throw new Error('barbearia inexistente ou pausada');
+      bar = l[0];
+      var hoje = new Intl.DateTimeFormat('en-CA', { timeZone: bar.fuso || 'America/Sao_Paulo',
+        year:'numeric', month:'2-digit', day:'2-digit' }).format(new Date());
+      var operante = (bar.contrato_status === undefined) ? true :
+                     (bar.contrato_status !== 'bloqueado' &&
+                     (!bar.contrato_validade || bar.contrato_validade >= hoje));
+      if (!operante) {
+        var zap = bar.whatsapp
+          ? '<a href="https://wa.me/' + esc(bar.whatsapp) + '" style="display:inline-block;background:#25D366;color:#fff;font-weight:700;padding:12px 22px;border-radius:12px;text-decoration:none;margin-top:6px;">Falar no WhatsApp</a>'
+          : '';
+        falha('Agenda fechada no momento',
+          'Os agendamentos online estão suspensos para esta casa.<br>Você pode falar diretamente com eles:<br>' + zap);
+        throw new Error('parar');
+      }
+      document.title = bar.nome + ' \u2014 Agende seu hor\u00e1rio';
+      var cor = bar.cor_primaria || '#4F46E5';
+      document.documentElement.style.setProperty('--pri', cor);
+      document.documentElement.style.setProperty('--pri-d', escurecer(cor, .28));
+      document.documentElement.style.setProperty('--pri-soft', suavizar(cor, .92));
+      document.documentElement.style.setProperty('--pri-borda', suavizar(cor, .72));
+      document.documentElement.style.setProperty('--pri-texto', escurecer(cor, .45));
+      document.getElementById('meta-tema').content = '#1F2937';
+      function servicosGet(){
+        var base = '/rest/v1/servicos?barbearia_id=eq.' + bar.id;
+        return apiGet(base + '&ativo=eq.true&select=id,nome,descricao,preco_centavos,duracao_minutos,foto_url&order=ordem_exibicao.asc.nullslast')
+          .catch(function(e){
+            if (String(e && e.message || '').indexOf('http 400') >= 0)
+              return apiGet(base + '&ativo=eq.true&select=id,nome,descricao,preco_centavos,duracao_minutos&order=ordem_exibicao.asc.nullslast');
+            throw e;
+          });
+      }
+      return Promise.all([
+        servicosGet(),
+        apiGet('/rest/v1/profissionais?barbearia_id=eq.' + bar.id + '&ativo=eq.true&select=id,nome,cargo&order=ordem_exibicao.asc.nullslast'),
+        apiGet('/rest/v1/profissional_servicos?barbearia_id=eq.' + bar.id + '&ativo=eq.true&select=profissional_id,servico_id'),
+        apiGet('/rest/v1/galeria_fotos?barbearia_id=eq.' + bar.id + '&ativo=eq.true&select=foto_url,legenda&order=ordem.asc.nullslast,criado_em.desc&limit=24').catch(function(){ return []; }),
+        rpc('cliente_antesdepois_casa', { p_slug: slug }).catch(function(){ return { ok: false }; })
+      ]);
+    })
+    .then(function(res){
+      servicos = res[0] || [];
+      pros = res[1] || [];
+      galeria = res[3] || [];
+      trabalhos = (res[4] && res[4].ok === true) ? (res[4].pares || []) : [];
+      executa = {};
+      (res[2] || []).forEach(function(v){
+        (executa[v.servico_id] = executa[v.servico_id] || []).push(v.profissional_id);
+      });
+      servicos = servicos.filter(function(s){ return (executa[s.id] || []).length > 0; });
+    });
+}
+function escurecer(hex, f){
+  var c = hex.replace('#','');
+  if (c.length === 3) c = c[0]+c[0]+c[1]+c[1]+c[2]+c[2];
+  var n = parseInt(c,16);
+  var r = Math.round(((n>>16)&255)*(1-f)), g = Math.round(((n>>8)&255)*(1-f)), b = Math.round((n&255)*(1-f));
+  return 'rgb(' + r + ',' + g + ',' + b + ')';
+}
+function suavizar(hex, f){
+  var c = hex.replace('#','');
+  if (c.length === 3) c = c[0]+c[0]+c[1]+c[1]+c[2]+c[2];
+  var n = parseInt(c,16);
+  var r = Math.round(((n>>16)&255)*(1-f)+255*f), g = Math.round(((n>>8)&255)*(1-f)+255*f), b = Math.round((n&255)*(1-f)+255*f);
+  return 'rgb(' + r + ',' + g + ',' + b + ')';
+}
+
+/* ---------- home ---------- */
+function renderHome(){
+  document.getElementById('h-ava').innerHTML = bar.logo_url
+    ? '<img src="' + esc(bar.logo_url) + '" alt="">'
+    : esc(iniciais(bar.nome));
+  var topo = document.querySelector('.bm-hero-top');
+  if (bar.capa_url) {
+    topo.style.background = 'linear-gradient(180deg, rgba(31,41,55,.18), rgba(31,41,55,.80)), url("' + bar.capa_url + '") center/cover no-repeat';
+    topo.style.height = '138px';
+  } else {
+    topo.style.background = '';
+    topo.style.height = '';
+  }
+  document.getElementById('h-nome').textContent = bar.nome;
+  var TIPO_ROT = { salao:'Salão de beleza', manicure:'Manicure', estetica:'Studio de estética' };
+  var tipoEl = document.getElementById('h-tipo');
+  if (TIPO_ROT[bar.tipo_negocio]) {
+    tipoEl.textContent = TIPO_ROT[bar.tipo_negocio];
+    tipoEl.style.display = '';
+  } else {
+    tipoEl.style.display = 'none';
+  }
+  document.getElementById('h-end').textContent = bar.endereco || '';
+  var st = statusCasa();
+  var pill = document.getElementById('h-open');
+  pill.className = 'bm-openpill' + (st.aberto ? '' : ' fechado');
+  document.getElementById('h-open-txt').textContent = st.txt;
+
+  var hzBtn = document.getElementById('h-zap');
+  hzBtn.style.display = bar.whatsapp ? '' : 'none';
+  hzBtn.onclick = function(){
+    if (!bar.whatsapp) { toast('WhatsApp não cadastrado.'); return; }
+    window.open('https://wa.me/' + bar.whatsapp, '_blank');
+  };
+  document.getElementById('h-insta').onclick = function(){
+    if (bar.instagram) window.open('https://instagram.com/' + bar.instagram, '_blank');
+    else toast('Instagram não cadastrado.');
+  };
+  var hor = '';
+  DIAS.forEach(function(d, i){
+    var e = (bar.horarios_funcionamento || []).filter(function(x){ return +x.dia === i; })
+      .sort(function(a,b){ return hm(a.abre) - hm(b.abre); });
+    var val = e.length ? e.map(function(x){ return x.abre + ' \u2013 ' + x.fecha; }).join(' e ') : 'Fechado';
+    hor += '<div class="bm-inforow"><span>' + d + '</span><b>' + val + '</b></div>';
+  });
+  document.getElementById('h-horarios').innerHTML = hor;
+
+  document.getElementById('h-servicos').innerHTML = servicos.map(function(s){
+    return '<div class="bm-pricerow">' +
+      (s.foto_url ? '<div class="bm-servfoto"><img src="' + esc(s.foto_url) + '" alt="" loading="lazy"></div>' : '') +
+      '<div><div class="bm-pricename">' + esc(s.nome) + '</div>' +
+      '<div class="bm-pricedur">' + s.duracao_minutos + ' min' +
+      (s.descricao ? ' \u00b7 ' + esc(s.descricao) : '') + '</div></div>' +
+      '<div class="bm-priceval">' + fmtPreco(s.preco_centavos) + '</div></div>';
+  }).join('');
+
+  document.getElementById('h-pros').innerHTML = pros.map(function(p){
+    return '<div class="bm-pro"><div class="bm-proava">' + esc(iniciais(p.nome)) + '</div>' +
+      '<div class="bm-proname">' + esc(p.nome) + '</div>' +
+      '<div class="bm-prorole">' + esc(p.cargo || '') + '</div></div>';
+  }).join('');
+
+  var gwrap = document.getElementById('h-galeria-wrap');
+  var btnGal = document.getElementById('h-ver-galeria');
+  if (galeria.length) {
+    gwrap.style.display = '';
+    if (btnGal) btnGal.style.display = 'flex';
+    document.getElementById('h-galeria').innerHTML = galeria.map(function(g){
+      return '<div data-foto="' + esc(g.foto_url) + '"' +
+        (g.legenda ? ' data-leg="' + esc(g.legenda) + '"' : '') + '>' +
+        '<img src="' + esc(g.foto_url) + '" alt="' + esc(g.legenda || '') + '" loading="lazy">' +
+        (g.legenda ? '<div class="bm-galleg">' + esc(g.legenda) + '</div>' : '') + '</div>';
+    }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('#h-galeria [data-foto]'), function(el){
+      el.onclick = function(){ abrirLuz(el.getAttribute('data-foto'), el.getAttribute('data-leg') || ''); };
+    });
+  } else {
+    gwrap.style.display = 'none';
+    if (btnGal) btnGal.style.display = 'none';
+  }
+
+  var twrap = document.getElementById('h-trabalhos-wrap');
+  if (twrap) {
+    if (trabalhos.length) {
+      twrap.style.display = '';
+      document.getElementById('h-trabalhos').innerHTML = trabalhos.map(function(t){
+        return '<div style="grid-column:span 2;">' +
+          '<div style="display:flex;gap:4px;">' +
+          '<img src="' + esc(t.url_antes) + '" style="width:50%;height:140px;object-fit:cover;border-radius:10px 0 0 10px;" alt="antes" loading="lazy">' +
+          '<img src="' + esc(t.url_depois) + '" style="width:50%;height:140px;object-fit:cover;border-radius:0 10px 10px 0;" alt="depois" loading="lazy"></div>' +
+          '<div style="font-size:11.5px;color:#52525B;margin-top:4px;display:flex;justify-content:space-between;">' +
+          '<span>' + (t.servico_nome ? esc(t.servico_nome) : 'Trabalho da casa') + '</span>' +
+          '<span style="opacity:.75;">antes ← depois' + (t.data_referencia ? ' · ' + esc(t.data_referencia) : '') + '</span></div></div>';
+      }).join('');
+    } else {
+      twrap.style.display = 'none';
+    }
+  }
+
+  if (bar.prazo_cancelamento_horas) {
+    document.getElementById('h-politica').innerHTML =
+      '<div class="bm-sect">Bom saber</div>' +
+      '<div class="bm-inforow"><span>Cancelamento sem custo</span><b>at\u00e9 ' + bar.prazo_cancelamento_horas + 'h antes</b></div>';
+  }
+
+  var btnGaleria = document.getElementById('h-ver-galeria');
+  if (btnGaleria) btnGaleria.onclick = function(){
+    var gw = document.getElementById('h-galeria-wrap');
+    if (gw) gw.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  document.getElementById('h-agendar').onclick = function(){
+    sel = { servico:null, profissional:null, dataKey:null, dataDow:null, hora:null };
+    renderServicos(); trocarPasso(1);
+    mostrar('scr-fluxo'); empilhar();
+  };
+  mostrar('scr-home');
+}
+
+/* ---------- galeria: foto em tela cheia (SQL 27) ---------- */
+function abrirLuz(url, legenda){
+  var lb = document.getElementById('lightbox');
+  document.getElementById('lb-img').src = url;
+  document.getElementById('lb-leg').textContent = legenda;
+  lb.classList.add('on');
+}
+(function ligarLuz(){
+  var lb = document.getElementById('lightbox');
+  if (!lb) return;
+  lb.onclick = function(){ lb.classList.remove('on'); document.getElementById('lb-img').src = ''; };
+})();
+
+/* ---------- passos ---------- */
+var TITULOS = {1:'Servi\u00e7o', 2:'Profissional', 3:'Data e hora', 4:'Seus dados', 5:'Confirmado'};
+function trocarPasso(n){
+  passoAtual = n;
+  for (var i=1; i<=5; i++) document.getElementById('pe-' + i).classList.toggle('on', i === n);
+  document.getElementById('f-titulo').textContent = TITULOS[n];
+  document.getElementById('f-passo').textContent = n <= 4 ? (n + ' de 4') : '\u2713';
+  document.getElementById('f-barra').style.width = (n <= 4 ? n*25 : 100) + '%';
+  document.getElementById('f-back').style.display = n === 5 ? 'none' : 'flex';
+  document.getElementById('f-back').onclick = function(){
+    if (n === 1) voltarTela();
+    else if (n === 4) { trocarPasso(3); }
+    else trocarPasso(n - 1);
+  };
+  window.scrollTo(0, 0);
+}
+
+function renderServicos(){
+  document.getElementById('f-servicos').innerHTML = servicos.map(function(s){
+    return '<button class="bm-choosable" data-id="' + s.id + '">' +
+      '<span class="bm-ccircle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4 10-10"/></svg></span>' +
+      '<span><span class="bm-cname">' + esc(s.nome) + '</span><br>' +
+      '<span class="bm-cmeta">' + s.duracao_minutos + ' min' + (s.descricao ? ' \u00b7 ' + esc(s.descricao) : '') + '</span></span>' +
+      '<span class="bm-cprice">' + fmtPreco(s.preco_centavos) + '</span></button>';
+  }).join('');
+  Array.prototype.forEach.call(document.querySelectorAll('#f-servicos .bm-choosable'), function(b){
+    b.onclick = function(){
+      sel.servico = servicos.filter(function(s){ return s.id === b.getAttribute('data-id'); })[0];
+      sel.profissional = null; sel.dataKey = null; sel.hora = null;
+      renderPros(); trocarPasso(2);
+    };
+  });
+}
+
+function renderPros(){
+  var ids = executa[sel.servico.id] || [];
+  var lista = pros.filter(function(p){ return ids.indexOf(p.id) !== -1; });
+  document.getElementById('f-pros').innerHTML = lista.map(function(p){
+    return '<button class="bm-choosable" data-id="' + p.id + '">' +
+      '<span class="bm-cava">' + esc(iniciais(p.nome)) + '</span>' +
+      '<span><span class="bm-cname">' + esc(p.nome) + '</span><br>' +
+      '<span class="bm-cmeta">' + esc(p.cargo || 'Profissional') + '</span></span>' +
+      '<span class="bm-ccircle" style="margin-left:auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4 10-10"/></svg></span></button>';
+  }).join('');
+  Array.prototype.forEach.call(document.querySelectorAll('#f-pros .bm-choosable'), function(b){
+    b.onclick = function(){
+      sel.profissional = pros.filter(function(p){ return p.id === b.getAttribute('data-id'); })[0];
+      sel.dataKey = null; sel.hora = null;
+      prepararCalendario(); trocarPasso(3);
+    };
+  });
+}
+
+/* ---------- calendário ---------- */
+function prepararCalendario(){
+  var a = agoraNoFuso();
+  cal.y = +a.key.slice(0,4); cal.m = +a.key.slice(5,7);
+  sel.dataKey = null; sel.hora = null;
+  document.getElementById('f-horarios').innerHTML = '';
+  document.getElementById('cal-msg').textContent = '';
+  renderCalendario();
+}
+function limitesCalendario(){
+  var a = agoraNoFuso();
+  return { hoje:a.key, fim:somaDiasKey(a.key, JANELA_DIAS) };
+}
+function renderCalendario(){
+  var lim = limitesCalendario();
+  var mesMin = +lim.hoje.slice(0,4)*12 + (+lim.hoje.slice(5,7)) - 1;
+  var mesMax = +lim.fim.slice(0,4)*12 + (+lim.fim.slice(5,7)) - 1;
+  var mesAtual = cal.y*12 + (cal.m - 1);
+  document.getElementById('cal-mes').textContent = MESES[cal.m-1] + ' ' + cal.y;
+  document.getElementById('cal-ant').disabled = mesAtual <= mesMin;
+  document.getElementById('cal-prox').disabled = mesAtual >= mesMax;
+
+  var ultimo = new Date(Date.UTC(cal.y, cal.m, 0)).getUTCDate();
+  var primeiroDow = new Date(Date.UTC(cal.y, cal.m-1, 1)).getUTCDay();
+  var html = DIAS3.map(function(d){ return '<div class="bm-caldow">' + d + '</div>'; }).join('');
+  for (var v=0; v<primeiroDow; v++) html += '<div></div>';
+  for (var d=1; d<=ultimo; d++){
+    var key = cal.y + '-' + pad(cal.m) + '-' + pad(d);
+    var dow = new Date(Date.UTC(cal.y, cal.m-1, d)).getUTCDay();
+    var fora = key < lim.hoje || key > lim.fim;
+    var fechado = !casaAbreNoDow(dow);
+    var dis = (fora || fechado) ? ' disabled' : '';
+    var on = (key === sel.dataKey) ? ' on' : '';
+    html += '<button class="bm-calday' + on + '"' + dis + ' data-key="' + key + '" data-dow="' + dow + '">' + d + '</button>';
+  }
+  var grid = document.getElementById('cal-grid');
+  grid.innerHTML = html;
+  Array.prototype.forEach.call(grid.querySelectorAll('.bm-calday:not([disabled])'), function(b){
+    b.onclick = function(){ escolherDia(b.getAttribute('data-key'), +b.getAttribute('data-dow')); };
+  });
+  document.getElementById('cal-msg').textContent =
+    'Mostrando os pr\u00f3ximos ' + JANELA_DIAS + ' dias \u00b7 dias fechados ficam apagados';
+}
+function escolherDia(key, dow){
+  sel.dataKey = key; sel.dataDow = dow; sel.hora = null;
+  renderCalendario();
+  carregarHorarios();
+}
+
+/* ---------- horários (motor do servidor) ---------- */
+function carregarHorarios(){
+  var alvo = document.getElementById('f-horarios');
+  alvo.innerHTML = '<div class="center" style="min-height:120px"><div class="spinner"></div></div>';
+  rpc('calcular_horarios_livres', {
+    p_slug: slug, p_data: sel.dataKey,
+    p_servico_id: sel.servico.id, p_profissional_id: sel.profissional.id
+  }).then(function(r){
+    if (!r || r.ok === false) { alvo.innerHTML = ''; toast(msgErro(r && r.erro), 'ruim'); return; }
+    renderHorarios(r);
+  }).catch(function(){
+    alvo.innerHTML = '<div class="bm-vazio">Sem conex\u00e3o. Toque no dia de novo para tentar outra vez.</div>';
+  });
+}
+function renderHorarios(r){
+  var alvo = document.getElementById('f-horarios');
+  var slots = r.slots || [];
+  if (!slots.length){
+    var msg = { fechado:'A casa est\u00e1 fechada neste dia.',
+                fora_da_escala: esc(r.profissional || 'Este profissional') + ' n\u00e3o atende neste dia.',
+                fora_do_horario:'N\u00e3o h\u00e1 hor\u00e1rio livre suficiente neste dia.' }[r.motivo]
+              || 'Nenhum hor\u00e1rio livre neste dia \u2014 todos j\u00e1 foram preenchidos.';
+    var leCta = r.motivo !== 'fechado'
+      ? '<button class="bm-cta2" id="le-abrir" type="button">Lotado? Entrar na lista de espera deste dia</button>' +
+        '<div id="le-area"></div>'
+      : '';
+    alvo.innerHTML = '<div class="bm-vazio">' + msg + '</div>' + leCta;
+    if (leCta) document.getElementById('le-abrir').onclick = abrirListaEspera;
+    return;
+  }
+  var grupos = { 'Manh\u00e3':[], 'Tarde':[], 'Noite':[] };
+  slots.forEach(function(s){
+    var h = +s.inicio_local.slice(0,2);
+    grupos[h < 12 ? 'Manh\u00e3' : (h < 18 ? 'Tarde' : 'Noite')].push(s);
+  });
+  var html = '';
+  Object.keys(grupos).forEach(function(g){
+    if (!grupos[g].length) return;
+    html += '<div class="bm-grupo"><b>' + g + '</b><div class="bm-times">' +
+      grupos[g].map(function(s){
+        return '<button class="bm-time" data-inicio="' + esc(s.inicio) + '" data-label="' + esc(s.inicio_local) + '">' + esc(s.inicio_local) + '</button>';
+      }).join('') + '</div></div>';
+  });
+  alvo.innerHTML = html;
+  Array.prototype.forEach.call(alvo.querySelectorAll('.bm-time'), function(b){
+    b.onclick = function(){
+      Array.prototype.forEach.call(alvo.querySelectorAll('.bm-time.on'), function(x){ x.classList.remove('on'); });
+      b.classList.add('on');
+      sel.hora = { inicio: b.getAttribute('data-inicio'), label: b.getAttribute('data-label') };
+      renderResumo(); trocarPasso(4);
+    };
+  });
+}
+
+/* ---------- lista de espera (bloco 2 — sem envio automático) ---------- */
+function abrirListaEspera(){
+  var area = document.getElementById('le-area');
+  if (!area || area.innerHTML) return;
+  var preNome = document.getElementById('i-nome');
+  var preTel = document.getElementById('i-tel');
+  area.innerHTML = '<div class="le-form">' +
+    '<div class="bm-campo"><label for="le-nome">Seu nome</label>' +
+    '<input id="le-nome" type="text" autocomplete="name" maxlength="60" placeholder="Ex.: Jo\u00e3o da Silva"></div>' +
+    '<div class="bm-campo"><label for="le-tel">WhatsApp com DDD</label>' +
+    '<input id="le-tel" type="tel" inputmode="numeric" autocomplete="tel" placeholder="(11) 91234-5678"></div>' +
+    '<div class="bm-campo"><label for="le-obs">Observa\u00e7\u00e3o <span style="color:#A3A3A3; font-weight:500">(opcional)</span></label>' +
+    '<textarea id="le-obs" maxlength="200" placeholder="Ex.: s\u00f3 de tarde"></textarea></div>' +
+    '<button class="bm-cta" id="le-ok" type="button">Entrar na fila</button>' +
+    '<div class="bm-ctahint">A casa entra em contato se abrir uma vaga neste dia.</div></div>';
+  if (preNome && preNome.value) document.getElementById('le-nome').value = preNome.value;
+  if (preTel && preTel.value) document.getElementById('le-tel').value = preTel.value;
+  document.getElementById('le-ok').onclick = salvarListaEspera;
+}
+function salvarListaEspera(){
+  var btn = document.getElementById('le-ok');
+  var nome = document.getElementById('le-nome').value.trim();
+  var tel = document.getElementById('le-tel').value.trim();
+  var obs = document.getElementById('le-obs').value.trim();
+  btn.disabled = true; btn.textContent = 'Entrando na fila…';
+  rpc('cliente_lista_entrar', {
+    p_slug: slug, p_data: sel.dataKey, p_profissional_id: sel.profissional.id,
+    p_nome: nome, p_telefone: tel, p_observacao: obs || null
+  }).then(function(r){
+    if (!r || r.ok === false) {
+      btn.disabled = false; btn.textContent = 'Entrar na fila';
+      toast(msgErro(r && r.erro), 'ruim');
+      return;
+    }
+    document.getElementById('le-area').innerHTML =
+      '<div class="le-okbox"><b>Voc\u00ea entrou na lista de espera</b><br>Posi\u00e7\u00e3o <b>#' + r.posicao +
+      '</b> neste dia. A casa entra em contato se abrir uma vaga.</div>';
+    var abrir = document.getElementById('le-abrir');
+    if (abrir) abrir.style.display = 'none';
+    toast('Voc\u00ea est\u00e1 na fila deste dia!', 'bom');
+  }).catch(function(){
+    btn.disabled = false; btn.textContent = 'Entrar na fila';
+    toast('Sem conex\u00e3o. Toque de novo para tentar outra vez.', 'ruim');
+  });
+}
+
+/* ---------- seus dados ---------- */
+function renderResumo(){
+  document.getElementById('f-resumo').innerHTML =
+    srow('Servi\u00e7o', esc(sel.servico.nome)) +
+    srow('Profissional', esc(sel.profissional.nome)) +
+    srow('Quando', dataBonita(sel.dataKey) + ' \u00e0s ' + esc(sel.hora.label)) +
+    srow('Dura\u00e7\u00e3o', sel.servico.duracao_minutos + ' min');
+  document.getElementById('f-total').textContent = fmtPreco(sel.servico.preco_centavos);
+  var pol = document.getElementById('f-politica');
+  if (bar.prazo_cancelamento_horas) {
+    pol.style.display = 'flex';
+    pol.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' +
+      '<span>Precisa cancelar? Avise at\u00e9 ' + bar.prazo_cancelamento_horas + 'h antes sem custo. ' +
+      esc(bar.mensagem_apos_prazo || 'Depois disso, fale com a casa pelo WhatsApp.') + '</span>';
+  } else pol.style.display = 'none';
+}
+function srow(a, b){ return '<div class="bm-srow"><span>' + a + '</span><b>' + b + '</b></div>'; }
+
+function digitos(v){ return String(v || '').replace(/\D/g, ''); }
+var iTel = document.getElementById('i-tel');
+iTel.addEventListener('input', function(){
+  var d = digitos(iTel.value).slice(0, 11);
+  var out = '';
+  if (d.length > 0) out = '(' + d.slice(0,2);
+  if (d.length >= 3) out += ') ' + d.slice(2, d.length > 10 ? 7 : 6);
+  if (d.length > (d.length > 10 ? 7 : 6)) out += '-' + d.slice(d.length > 10 ? 7 : 6);
+  iTel.value = out;
+  document.getElementById('c-tel').classList.remove('ruim');
+});
+document.getElementById('i-nome').addEventListener('input', function(){
+  document.getElementById('c-nome').classList.remove('ruim');
+});
+
+document.getElementById('f-confirmar').onclick = function(){
+  var nome = document.getElementById('i-nome').value.trim();
+  var tel = digitos(iTel.value);
+  var obs = document.getElementById('i-obs').value.trim();
+  var ok = true;
+  if (nome.length < 2) { document.getElementById('c-nome').classList.add('ruim'); ok = false; }
+  if (tel.length < 10 || tel.length > 13) { document.getElementById('c-tel').classList.add('ruim'); ok = false; }
+  if (!ok) { toast('Confira os campos em vermelho.', 'ruim'); return; }
+
+  var btn = this;
+  btn.disabled = true; btn.textContent = 'Agendando…';
+  rpc('criar_agendamento_publico', {
+    p_slug: slug, p_servico_id: sel.servico.id, p_profissional_id: sel.profissional.id,
+    p_inicio: sel.hora.inicio, p_nome: nome, p_telefone: tel, p_observacao: obs
+  }).then(function(r){
+    btn.disabled = false; btn.textContent = 'Confirmar agendamento';
+    if (!r.ok) {
+      var msg = msgErro(r.erro);
+      if (r.erro === 'horario_ocupado' || r.erro === 'horario_bloqueado') {
+        toast(msg, 'ruim');
+        trocarPasso(3); carregarHorarios();
+      } else toast(msg, 'ruim');
+      return;
+    }
+    mostrarSucesso(r.agendamento || {});
+  }).catch(function(){
+    btn.disabled = false; btn.textContent = 'Confirmar agendamento';
+    toast('Sem conex\u00e3o. Verifique a internet e toque de novo.', 'ruim');
+  });
+};
+
+function msgErro(code){
+  var m = {
+    barbearia_nao_encontrada:'Casa n\u00e3o encontrada ou pausada.',
+    data_fora_da_janela:'Escolha uma data dentro das pr\u00f3ximas 4 semanas.',
+    servico_invalido:'Este servi\u00e7o deixou de estar dispon\u00edvel. Escolha outro.',
+    profissional_invalido:'Este profissional deixou de estar dispon\u00edvel. Escolha outro.',
+    servico_nao_executado:'Este profissional n\u00e3o executa esse servi\u00e7o. Escolha outro.',
+    horario_no_passado:'Esse hor\u00e1rio j\u00e1 passou. Escolha outro.',
+    casa_fechada:'A casa mudou o hor\u00e1rio desse dia. Escolha outro.',
+    profissional_fora_da_escala:'O profissional mudou a agenda desse dia. Escolha outro.',
+    fora_do_horario:'Esse hor\u00e1rio n\u00e3o cabe mais na agenda. Escolha outro.',
+    horario_bloqueado:'O profissional acabou de bloquear esse hor\u00e1rio. Escolha outro.',
+    horario_ocupado:'Algu\u00e9m acabou de marcar esse hor\u00e1rio. Veja as vagas atualizadas.',
+    link_invalido:'Este link n\u00e3o \u00e9 mais v\u00e1lido.',
+    ja_cancelado:'Este agendamento j\u00e1 estava cancelado.',
+    agendamento_no_passado:'Este hor\u00e1rio j\u00e1 passou \u2014 fale com a casa.',
+    prazo_excedido:'Fora do prazo de altera\u00e7\u00e3o pelo link \u2014 fale direto com a casa.',
+    nome_invalido:'Confira seu nome (2 a 100 letras).',
+    telefone_invalido:'Telefone inv\u00e1lido. Use DDD + n\u00famero, ex.: (11) 91234-5678.',
+    contrato_suspenso:'Os agendamentos online est\u00e3o suspensos no momento. Chame a casa no WhatsApp.',
+    casa_invalida:'A casa n\u00e3o est\u00e1 aceitando lista de espera agora.',
+    data_invalida:'Este dia ficou para tr\u00e1s \u2014 escolha uma data v\u00e1lida.',
+    ja_na_fila:'Voc\u00ea j\u00e1 est\u00e1 na lista de espera deste dia.',
+    fila_cheia:'A lista de espera deste dia est\u00e1 cheia.',
+    tente_novamente:'Fila movimentada agora \u2014 toque de novo em um instante.'
+  };
+  return m[code] || 'N\u00e3o deu para concluir. Tente novamente.';
+}
+
+/* ---------- sucesso ---------- */
+function mostrarSucesso(ag){
+  document.getElementById('s-sub').innerHTML =
+    'Anotado, ' + esc(ag.profissional || '') + ' j\u00e1 est\u00e1 esperando voc\u00ea.<br>A casa recebeu sua reserva agora.';
+  document.getElementById('s-resumo').innerHTML =
+    srow('Servi\u00e7o', esc(ag.servico || '')) +
+    srow('Profissional', esc(ag.profissional || '')) +
+    srow('Quando', esc(ag.data_local || '') + ' \u00e0s ' + esc(ag.hora_local || '')) +
+    srow('Dura\u00e7\u00e3o', (ag.duracao_minutos || 0) + ' min') +
+    srow('Valor', fmtPreco(ag.preco_centavos || 0)) +
+    (ag.status ? srow('Situa\u00e7\u00e3o', 'Confirmado') : '');
+  var link = (/^https?:/.test(location.protocol) ? location.origin : '') + (ag.link_path || '');
+  document.getElementById('s-link').textContent = link;
+  if (bar.sinal_valor_centavos > 0 && bar.pix_chave) {
+    var pb = document.createElement('div');
+    pb.className = 'bm-pixbox';
+    pb.innerHTML = '<b>Garanta a vaga — sinal de ' + fmtPreco(bar.sinal_valor_centavos) + ' via Pix</b>' +
+      '<div class="bm-pix-chave">' + esc(bar.pix_chave) + '</div>' +
+      '<button class="bm-chipbtn" id="s-pix-copiar" type="button">Copiar chave Pix</button>';
+    var alvoP = document.getElementById('s-link').parentNode;
+    if (alvoP && alvoP.parentNode) alvoP.parentNode.insertBefore(pb, alvoP);
+    var cb = document.getElementById('s-pix-copiar');
+    if (cb) cb.onclick = function(){ copiar(bar.pix_chave); };
+  }
+  try { localStorage.setItem('dagi_link_' + slug, link); } catch(e){}
+  try { localStorage.setItem('dagi_link_id_' + slug, ag.id || ''); } catch(e){}
+  var szap = document.getElementById('s-zap');
+  if (szap) szap.style.display = bar.whatsapp ? '' : 'none';
+  document.getElementById('s-copiar').onclick = function(){ copiar(link); };
+  document.getElementById('s-zap').onclick = function(){
+    var txt = 'Oi! Sou ' + (document.getElementById('i-nome').value.trim() || 'cliente') +
+      '. Acabei de agendar ' + (ag.servico || '') + ' com ' + (ag.profissional || '') +
+      ' na ' + (ag.barbearia || bar.nome) + ', dia ' + (ag.data_local || '') +
+      ' \u00e0s ' + (ag.hora_local || '') + '. Comprovante: ' + link;
+    window.open('https://wa.me/' + (bar.whatsapp || '') + '?text=' + encodeURIComponent(txt), '_blank');
+  };
+  document.getElementById('s-cal').onclick = function(){ baixarICS(ag); };
+  document.getElementById('s-novo').onclick = function(){ voltarTela(); };
+  trocarPasso(5);
+}
+function copiar(texto){
+  function aviso(){ toast('Comprovante copiado!', 'bom'); }
+  if (navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(texto).then(aviso, function(){ copiarFallback(texto, aviso); });
+  else copiarFallback(texto, aviso);
+}
+function copiarFallback(texto, aviso){
+  var ta = document.createElement('textarea');
+  ta.value = texto; document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); aviso(); } catch(e){ toast('Segure para copiar: ' + texto); }
+  document.body.removeChild(ta);
+}
+
+/* ---------- lembrete no calendário (.ics) + aviso por WhatsApp (20/11 — decisões aprovadas 3 e 4).
+   O sistema NÃO envia nada sozinho: o WhatsApp abre no aparelho do cliente com a mensagem pronta. ---------- */
+function baixarICS(ag){
+  try {
+    var ini = new Date(ag.inicio);
+    if (isNaN(ini.getTime())) { toast('Não deu para montar o lembrete agora.', 'ruim'); return; }
+    var fim = new Date(ini.getTime() + (ag.duracao_minutos || 30) * 60000);
+    function u(d){
+      function p(n){ return (n < 10 ? '0' : '') + n; }
+      return d.getUTCFullYear() + p(d.getUTCMonth() + 1) + p(d.getUTCDate()) +
+        'T' + p(d.getUTCHours()) + p(d.getUTCMinutes()) + p(d.getUTCSeconds()) + 'Z';
+    }
+    var linhas = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//DagiMarquei//PT-BR','BEGIN:VEVENT',
+      'UID:' + (ag.id || String(Date.now())) + '@dagimarquei',
+      'DTSTAMP:' + u(new Date()),
+      'DTSTART:' + u(ini),
+      'DTEND:' + u(fim),
+      'SUMMARY:' + ((ag.servico || 'Horário') + ' — ' + (ag.barbearia || (bar && bar.nome) || '')),
+      'DESCRIPTION:' + ('Profissional: ' + (ag.profissional || '') +
+        (bar && bar.endereco ? '\\nEndereço: ' + bar.endereco : '') +
+        (agTok ? '\\nMeu link: ' + location.href : '')),
+      'BEGIN:VALARM','TRIGGER:-PT2H','ACTION:DISPLAY','DESCRIPTION:Lembrete do seu horário','END:VALARM',
+      'END:VEVENT','END:VCALENDAR'];
+    var blob = new Blob([linhas.join('\r\n')], { type:'text/calendar;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'agendamento-' + String(ag.data_local || '').replace(/\D/g, '') + '.ics';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 900);
+    toast('Lembrete baixado — abra o arquivo para salvar no calendário', 'bom');
+  } catch(e) { toast('Não deu para baixar o lembrete.', 'ruim'); }
+}
+function waAvisar(ag, tipo){
+  var zap = (ag && ag.whatsapp) || (bar && bar.whatsapp) || '';
+  if (!zap) { toast('A casa ainda não tem WhatsApp cadastrado.', 'ruim'); return; }
+  var quem = (ag && ag.cliente) || (document.getElementById('i-nome') || {}).value || 'cliente';
+  var txt;
+  if (tipo === 'cancelou') {
+    txt = 'Oi! Sou ' + quem + '. Precisei cancelar meu horário de ' + (ag.data_local || '') +
+      ' às ' + (ag.hora_local || '') + '.';
+  } else if (tipo === 'remeu') {
+    txt = 'Oi! Sou ' + quem + '. Remarquei meu horário: ' + (ag.servico || '') +
+      ' com ' + (ag.profissional || '') + ', agora dia ' + (ag.data_local || '') +
+      ' às ' + (ag.hora_local || '') + '.';
+  } else {
+    txt = 'Oi! Sou ' + quem + '. Confirmando meu horário: ' + (ag.servico || '') +
+      ' com ' + (ag.profissional || '') + ', dia ' + (ag.data_local || '') +
+      ' às ' + (ag.hora_local || '') + '.';
+  }
+  window.open('https://wa.me/' + zap + '?text=' + encodeURIComponent(txt), '_blank');
+}
+
+/* ============================================================
+   ACOMPANHAMENTO (?ag=token — Fase 4B): consultar · cancelar ·
+   remarcar pelo link individual (D1.3). Sem conta, sem senha.
+   ============================================================ */
+var agTok = null, agAtual = null;
+var co = { remarcando:false, dataKey:null, slots:[], sel:null, carregando:false, remarcou:false };
+function aplicarTema(cor){
+  var c = cor || '#4F46E5';
+  document.documentElement.style.setProperty('--pri', c);
+  document.documentElement.style.setProperty('--pri-d', escurecer(c, .28));
+  document.documentElement.style.setProperty('--pri-soft', suavizar(c, .92));
+  document.documentElement.style.setProperty('--pri-borda', suavizar(c, .72));
+  document.documentElement.style.setProperty('--pri-texto', escurecer(c, .45));
+}
+function bootConsulta(tok){
+  agTok = tok;
+  co.remarcou = false;
+  mostrar('scr-load');
+  rpc('cliente_consultar_agendamento', { p_token: tok }).then(function(r){
+    if (!r || r.ok !== true) {
+      falha('Link não encontrado', 'Este link de acompanhamento não é mais válido (pode ter expirado ou o agendamento mudou de link).<br>Se precisar, fale direto com a casa.');
+      return;
+    }
+    agAtual = r.ag;
+    aplicarTema(r.ag.cor_primaria);
+    document.title = agAtual.barbearia + ' \u2014 Meu agendamento';
+    renderConsulta();
+    mostrar('scr-consulta');
+    rpc('cliente_fidelidade_selo', { p_token: agTok }).then(function(fs){
+      if (!fs || fs.ok !== true || fs.ativo !== true || !fs.premio_nome) return;
+      var alvo2 = document.getElementById('co-corpo');
+      if (!alvo2) return;
+      var msgF = fs.faltam > 0
+        ? 'Você tem <b>' + fs.saldo + '</b> pontos — faltam <b>' + fs.faltam + '</b> para o prêmio «' + esc(fs.premio_nome) + '»'
+        : 'Você tem <b>' + fs.saldo + '</b> pontos — prêmio «' + esc(fs.premio_nome) + '» desbloqueado! Fale com a casa para resgatar';
+      var dv = document.createElement('div');
+      dv.className = 'bm-fid-selo';
+      dv.innerHTML = '<b>★ Fidelidade da casa</b><br>' + msgF;
+      var resumo = alvo2.querySelector('.bm-resumo');
+      if (resumo) alvo2.insertBefore(dv, resumo); else alvo2.appendChild(dv);
+    }).catch(function(){});
+    rpc('cliente_sinal_pix_link', { p_token: agTok }).then(function(px){
+      if (!px || px.ok !== true) return;
+      var valor = px.sinal_valor_centavos || 0;
+      if (!(valor > 0 && px.pix_chave)) return;
+      var alvo3 = document.getElementById('co-corpo');
+      if (!alvo3) return;
+      var dv3 = document.createElement('div');
+      dv3.className = 'bm-pixbox';
+      dv3.innerHTML = '<b>Garanta a vaga — sinal de ' + fmtPreco(valor) + ' via Pix</b>' +
+        '<div class="bm-pix-chave">' + esc(px.pix_chave) + '</div>' +
+        '<button class="bm-chipbtn" id="co-pix-copiar" type="button">Copiar chave Pix</button>';
+      var resumo3 = alvo3.querySelector('.bm-resumo');
+      if (resumo3) alvo3.insertBefore(dv3, resumo3); else alvo3.appendChild(dv3);
+      var cb3 = document.getElementById('co-pix-copiar');
+      if (cb3) cb3.onclick = function(){ copiar(px.pix_chave); };
+    }).catch(function(){});
+  }).catch(function(){
+    falha('Sem conexão', 'Não deu para abrir o link agora. Verifique a internet e toque em <b>Tentar de novo</b>.');
+  });
+}
+function coSituacao(ag){
+  if (ag.status === 'cancelado') return { txt:'Cancelado', cls:'canc' };
+  if (ag.atendido) return { txt:'Atendido \u2713', cls:'done' };
+  if (ag.pago) return { txt:'Confirmado · pago', cls:'ok' };
+  return { txt:'Confirmado', cls:'ok' };
+}
+function coRecarregar(){ bootConsulta(agTok); }
+function sinalResponder(ac){
+  if (!agTok) return;
+  var msgs = {
+    acao_invalida: 'Resposta inv\u00e1lida.',
+    link_invalido: 'Link n\u00e3o encontrado.',
+    agendamento_cancelado: 'Este agendamento foi cancelado.',
+    ja_atendido: 'Este atendimento j\u00e1 aconteceu.',
+    sinal_expirado: 'O hor\u00e1rio j\u00e1 passou \u2014 fale com a casa.',
+    sinal_prazo_encerrado: 'O prazo de resposta encerrou \u2014 fale com a casa.'
+  };
+  rpc('cliente_sinal_responder', { p_token: agTok, p_acao: ac }).then(function(r){
+    if (!r || r.ok !== true) {
+      toast(msgs[(r && r.erro)] || 'N\u00e3o deu para responder agora \u2014 tente de novo.', 'ruim');
+      coRecarregar();
+      return;
+    }
+    toast(r.mensagem || 'Resposta enviada!');
+    coRecarregar();
+  }).catch(function(){
+    toast('Sem conex\u00e3o \u2014 tente de novo.', 'ruim');
+  });
+}
+function renderConsulta(){
+  var ag = agAtual;
+  var sit = coSituacao(ag);
+  document.getElementById('co-tag').textContent = sit.txt;
+  var nomeCli = ag.cliente || '';
+  var h = '';
+  h += '<div class="bm-cons-nome"><div class="bm-cons-ava">' + esc(iniciais(ag.barbearia)) + '</div>' +
+    '<div><div class="bm-cons-casa">' + esc(ag.barbearia) + '</div>' +
+    '<div class="bm-cons-por">' + (nomeCli ? 'Reserva de ' + esc(nomeCli) : 'Sua reserva') + '</div></div></div>';
+  h += '<span class="bm-cons-pill ' + sit.cls + '">' + esc(sit.txt) + '</span>';
+  if (ag.status === 'agendado' && ag.sinal_status) {
+    if (ag.sinal_status === 'confirmado') {
+      h += '<div class="bm-sinal s-c">Voc\u00ea confirmou este hor\u00e1rio \u2713 At\u00e9 logo!</div>';
+    } else if (ag.sinal_status === 'recusado') {
+      h += '<div class="bm-sinal s-r">Voc\u00ea avisou que n\u00e3o pode ir. Quer outro hor\u00e1rio? Toque em \u00abVer a casa e agendar outro\u00bb abaixo.' +
+        (ag.whatsapp ? ' Ou fale: <a href="https://wa.me/' + esc(ag.whatsapp) + '">WhatsApp</a>.' : '') + '</div>';
+    } else if (ag.sinal_pode_responder) {
+      h += '<div class="bm-sinal s-p"><b>A casa pediu uma confirma\u00e7\u00e3o \u2014</b> voc\u00ea vai comparecer?' +
+        '<div class="bm-sinal-btns"><button class="bm-sinal-yes" id="si-sim" type="button">Vou comparecer \u2713</button>' +
+        '<button class="bm-sinal-no" id="si-nao" type="button">N\u00e3o posso ir</button></div>' +
+        '<div class="bm-sinal-nota">Responda at\u00e9 ' + (+ag.sinal_prazo_min || 30) + ' min antes do hor\u00e1rio.</div></div>';
+    } else {
+      h += '<div class="bm-sinal s-p">Prazo de confirma\u00e7\u00e3o encerrado \u2014 a casa cuida disso com voc\u00ea' +
+        (ag.whatsapp ? ': <a href="https://wa.me/' + esc(ag.whatsapp) + '">WhatsApp</a>.' : '.') + '</div>';
+    }
+  }
+  if (ag.operante === false && ag.status === 'agendado') {
+    h += '<div class="bm-cons-bloq">Os agendamentos online desta casa estão suspensos no momento — não dá para cancelar ou remarcar por aqui. ' +
+      (ag.whatsapp ? 'Fale com eles: <a href="https://wa.me/' + esc(ag.whatsapp) + '" style="color:#9A3412;">WhatsApp</a>.' : '') + '</div>';
+  }
+  h += '<div class="bm-resumo">' +
+    srow('Serviço', esc(ag.servico || '')) +
+    srow('Profissional', esc(ag.profissional || '')) +
+    srow('Quando', '<b>' + esc(ag.data_local || '') + ' às ' + esc(ag.hora_local || '') + '</b>') +
+    srow('Duração', (ag.duracao_minutos || 0) + ' min') +
+    srow('Valor', fmtPreco(ag.preco_centavos || 0)) +
+    '</div>';
+  if (ag.status === 'agendado' && ag.pode_cancelar) {
+    h += '<div class="bm-cons-acoes">' +
+      '<button class="bm-cons-rm" id="co-remarcar" type="button">Remarcar horário</button>' +
+      '<button class="bm-cons-ca" id="co-cancelar" type="button">Cancelar</button></div>';
+    if (ag.prazo_horas) {
+      h += '<div class="bm-cons-nota">Sem custo até ' + ag.prazo_horas + 'h antes do horário. Fora do prazo, a alteração é feita direto com a casa.</div>';
+    }
+    h += '<div class="bm-cons-acoes">' +
+      '<button class="bm-cons-sec" id="co-cal" type="button">Adicionar ao calendário</button>' +
+      '<button class="bm-cons-wa" id="co-zap" type="button">Avisar no WhatsApp</button></div>';
+  } else if (ag.status === 'agendado' && ag.inicio_futuro === false) {
+    h += '<div class="bm-cons-nota">Este horário já passou — esperamos você na próxima!</div>';
+  } else if (ag.status === 'agendado') {
+    h += '<div class="bm-cons-nota">Está dentro do prazo de ' + (ag.prazo_horas || 4) + 'h — ' +
+      'a alteração agora é feita direto com a casa' + (ag.whatsapp ? ' (' + esc(ag.whatsapp) + ')' : '') + '.</div>';
+  } else if (ag.status === 'cancelado') {
+    h += '<div class="bm-cons-nota">Este agendamento foi cancelado. Quer marcar outro? Toque em voltar e escolha um horário.</div>';
+    h += '<div class="bm-cons-acoes" style="margin-top:12px;">' +
+      '<button class="bm-cons-wa" id="co-zapc" type="button">Avisar a casa no WhatsApp</button></div>';
+  }
+  h += '<div class="bm-cons-acoes" style="margin-top:16px;">' +
+    '<button class="bm-cons-rm" id="co-voltar" type="button" style="background:#F5F5F5;color:#1F2937;">Ver a casa e agendar outro</button></div>';
+  document.getElementById('co-corpo').innerHTML = h;
+
+  var sYes = document.getElementById('si-sim');
+  if (sYes) sYes.onclick = function(){ sinalResponder('confirmado'); };
+  var sNo = document.getElementById('si-nao');
+  if (sNo) sNo.onclick = function(){ sinalResponder('recusado'); };
+  document.getElementById('co-home').onclick = coVoltar;
+  var vb = document.getElementById('co-voltar');
+  if (vb) vb.onclick = coVoltar;
+  var rc = document.getElementById('co-remarcar');
+  if (rc) rc.onclick = abrirRemarcacao;
+  var zw = document.getElementById('co-zap');
+  if (zw) zw.onclick = function(){ waAvisar(ag, co.remarcou ? 'remeu' : 'agendou'); };
+  var zc = document.getElementById('co-zapc');
+  if (zc) zc.onclick = function(){ waAvisar(ag, 'cancelou'); };
+  var cb = document.getElementById('co-cal');
+  if (cb) cb.onclick = function(){ baixarICS(ag); };
+  var cc = document.getElementById('co-cancelar');
+  if (cc) {
+    var pronto = false;
+    cc.onclick = function(){
+      if (!pronto) { pronto = true; cc.textContent = 'Tocar de novo para cancelar'; return; }
+      cc.disabled = true; cc.textContent = 'Cancelando…';
+      rpc('cliente_cancelar_agendamento', { p_token: agTok }).then(function(r){
+        if (!r || r.ok !== true) {
+          toast(msgErro((r && r.erro) || '') + ((r && r.erro === 'prazo_excedido' && r.mensagem) ? ' ' + r.mensagem : ''), 'ruim');
+          cc.disabled = false; cc.textContent = 'Cancelar';
+          return;
+        }
+        toast('Agendamento cancelado. A vaga ficou livre.', 'bom');
+        coRecarregar();
+      }).catch(function(){ toast('Sem conexão. Tente de novo.', 'ruim'); cc.disabled = false; cc.textContent = 'Cancelar'; });
+    };
+  }
+}
+function coVoltar(){
+  var qs = (location.search || '')
+    .replace(/([?&])ag=[^&]*/g, '$1')
+    .replace(/\?&/, '?').replace(/\?$/, '');
+  location.href = location.pathname + qs;
+}
+function abrirRemarcacao(){
+  var hoje = new Intl.DateTimeFormat('en-CA', { timeZone: (agAtual.fuso || 'America/Sao_Paulo'),
+    year:'numeric', month:'2-digit', day:'2-digit' }).format(new Date());
+  co.remarcou = false;
+  co.remarcando = true; co.dataKey = hoje; co.sel = null; co.slots = [];
+  renderRemarcacao();
+  coCarregarSlots();
+}
+function renderRemarcacao(){
+  var ag = agAtual;
+  var h = '<div class="bm-sect" style="margin-top:4px;">Escolha o novo horário</div>' +
+    '<div class="bm-resumo">' + srow('Serviço', esc(ag.servico || '')) + srow('Profissional', esc(ag.profissional || '')) + '</div>' +
+    '<div class="bm-cons-dianav">' +
+    '<button class="bm-calnav" id="co-ant" type="button" aria-label="Dia anterior"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg></button>' +
+    '<b id="co-drotulo">' + esc(dataBonita(co.dataKey)) + '</b>' +
+    '<button class="bm-calnav" id="co-prox" type="button" aria-label="Dia seguinte"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 6l6 6-6 6"/></svg></button></div>' +
+    '<div id="co-horas"><div class="bm-cons-nota">Carregando horários livres…</div></div>' +
+    '<div class="bm-cons-acoes"><button class="bm-cons-rm" id="co-conf" type="button" disabled>Confirmar novo horário</button>' +
+    '<button class="bm-cons-ca" id="co-des" type="button">Voltar</button></div>';
+  document.getElementById('co-corpo').innerHTML = h;
+  var hojeK = new Intl.DateTimeFormat('en-CA', { timeZone: (agAtual.fuso || 'America/Sao_Paulo'),
+    year:'numeric', month:'2-digit', day:'2-digit' }).format(new Date());
+  document.getElementById('co-ant').onclick = function(){
+    if (co.dataKey <= hojeK) return;
+    co.dataKey = somaDiasKey(co.dataKey, -1); co.sel = null;
+    document.getElementById('co-drotulo').textContent = dataBonita(co.dataKey);
+    coCarregarSlots();
+  };
+  document.getElementById('co-prox').onclick = function(){
+    if (co.dataKey >= somaDiasKey(hojeK, 30)) return;
+    co.dataKey = somaDiasKey(co.dataKey, 1); co.sel = null;
+    document.getElementById('co-drotulo').textContent = dataBonita(co.dataKey);
+    coCarregarSlots();
+  };
+  document.getElementById('co-des').onclick = function(){ co.remarcando = false; renderConsulta(); };
+  document.getElementById('co-conf').onclick = coConfirmar;
+}
+function coCarregarSlots(){
+  var alvo = document.getElementById('co-horas');
+  alvo.innerHTML = '<div class="bm-cons-nota">Carregando horários livres…</div>';
+  rpc('calcular_horarios_livres', { p_slug: agAtual.slug, p_data: co.dataKey,
+    p_servico_id: agAtual.servico_id, p_profissional_id: agAtual.profissional_id })
+  .then(function(r){
+    if (!r || r.ok !== true || !(r.slots || []).length) {
+      alvo.innerHTML = '<div class="bm-cons-nota">Nenhum horário livre deste profissional neste dia — escolha outro dia.</div>';
+      return;
+    }
+    co.slots = r.slots;
+    var html = '<div class="bm-cons-slots">' + r.slots.map(function(s){
+      return '<button class="bm-cons-slot" data-i="' + esc(s.inicio) + '" type="button">' + esc(s.inicio_local) + '</button>';
+    }).join('') + '</div>';
+    alvo.innerHTML = html;
+    Array.prototype.forEach.call(alvo.querySelectorAll('.bm-cons-slot'), function(el){
+      el.onclick = function(){
+        co.sel = el.getAttribute('data-i');
+        Array.prototype.forEach.call(alvo.querySelectorAll('.bm-cons-slot'), function(x){
+          x.className = 'bm-cons-slot' + (x === el ? ' on' : '');
+        });
+        document.getElementById('co-conf').disabled = false;
+      };
+    });
+  }).catch(function(){
+    alvo.innerHTML = '<div class="bm-cons-nota">Não deu para carregar os horários — tente de novo.</div>';
+  });
+}
+function coConfirmar(){
+  if (!co.sel || co.carregando) return;
+  var btn = document.getElementById('co-conf');
+  co.carregando = true; btn.disabled = true; btn.textContent = 'Remarcando…';
+  rpc('cliente_remarcar_agendamento', { p_token: agTok, p_inicio: co.sel }).then(function(r){
+    co.carregando = false;
+    if (!r || r.ok !== true) {
+      toast(msgErro((r && r.erro) || '') + ((r && r.erro === 'prazo_excedido' && r.mensagem) ? ' ' + r.mensagem : ''), 'ruim');
+      btn.disabled = false; btn.textContent = 'Confirmar novo horário';
+      return;
+    }
+    toast('Horário remarcado para ' + (r.data_local || '') + ' às ' + (r.hora_local || '') + '. Link continua o mesmo!', 'bom');
+    co.remarcou = true;
+    co.remarcando = false;
+    coRecarregar();
+  }).catch(function(){
+    co.carregando = false;
+    btn.disabled = false; btn.textContent = 'Confirmar novo horário';
+    toast('Sem conexão. Tente de novo.', 'ruim');
+  });
+}
+
+/* ============================================================
+   MEUS AGENDAMENTOS (Fase 4C — decisões do dono 20/11: 1-a, 2, 3-a):
+   a lista SÓ MOSTRA — ver próximos + histórico (sem valores).
+   Remarcar e cancelar continuam PELO LINK individual de cada
+   agendamento; o WhatsApp é cobrado por mensagem, então nada de
+   ações por aqui. Nenhum token trafega nesta lista (D1.3).
+   ============================================================ */
+var mu = { carregando:false };
+function mostrarMeus(){
+  mostrar('scr-meus');
+  empilhar();
+  document.getElementById('mu-tag').textContent = bar ? bar.nome : '…';
+  var telSalvo = null;
+  try { telSalvo = localStorage.getItem('dagi_meus_tel_' + slug); } catch(e){}
+  if (telSalvo) document.getElementById('mu-tel').value = telSalvo;
+}
+function muPill(situacao){
+  if (situacao === 'atendido')  return { txt:'Atendido ✓', cls:'done' };
+  if (situacao === 'cancelado') return { txt:'Cancelado',   cls:'canc' };
+  if (situacao === 'passou')    return { txt:'Passou',      cls:'passou' };
+  return { txt:'Confirmado', cls:'ok' };
+}
+function muItem(h, ag, valor){
+  var sit = muPill(ag.situacao || 'agendado');
+  h += '<div class="bm-meus-item">';
+  h += '<div class="bm-meus-topo"><div class="bm-meus-qual">' + esc(ag.servico || '') + '</div>' +
+    '<span class="bm-cons-pill ' + sit.cls + '" style="margin:0;">' + sit.txt + '</span></div>';
+  h += '<div class="bm-meus-quando"><b>' + esc(ag.data_local || '') + ' às ' + esc(ag.hora_local || '') + '</b>' +
+    (valor && ag.preco_centavos ? ' · ' + fmtPreco(ag.preco_centavos) : '') + '</div>';
+  h += '<div class="bm-meus-quem">com ' + esc(ag.profissional || '') +
+    (valor && ag.duracao_minutos ? ' · ' + ag.duracao_minutos + ' min' : '') + '</div>';
+  return h;
+}
+function renderMeus(r){
+  var h = '';
+  var prox = r.proximos || [], hist = r.historico || [];
+  if (!prox.length && !hist.length) {
+    h += '<div class="bm-cons-nota" style="margin-top:18px;">Não encontramos agendamentos para este WhatsApp nesta casa.<br>Use o mesmo número com que você agendou.</div>';
+  } else {
+    if (prox.length) {
+      h += '<div class="bm-sect">Próximos</div>';
+      prox.forEach(function(ag){
+        h = muItem(h, ag, true);
+        h += '<div class="bm-meus-quem" style="color:#A3A3A3;">' +
+          (ag.pode_alterar
+            ? 'Dá para remarcar ou cancelar pelo link até ' + (r.prazo_horas || 4) + 'h antes.'
+            : 'Para alterar este horário, fale direto com a casa (fora do prazo do link).') +
+          '</div>';
+        var idSalvo = null, linkSalvo = null;
+        try {
+          idSalvo = localStorage.getItem('dagi_link_id_' + slug);
+          linkSalvo = localStorage.getItem('dagi_link_' + slug);
+        } catch(e){}
+        if (idSalvo && linkSalvo && idSalvo === ag.id && ag.pode_alterar) {
+          h += '<button class="bm-chipbtn bm-meus-acao" id="mu-abrir" type="button">Abrir meu agendamento</button>' +
+            '<div data-link-salvo="' + esc(linkSalvo) + '" style="display:none"></div>';
+        }
+        h += '</div>';
+      });
+    }
+    if (hist.length) {
+      h += '<div class="bm-sect">Histórico</div>';
+      hist.forEach(function(ag){
+        h = muItem(h, ag, false);
+        h += '</div>';
+      });
+    }
+    h += '<div class="bm-cons-nota">Para remarcar ou cancelar, use o link do agendamento (aquele que aparece na tela depois de agendar).<br>Perdeu o link? Fale com a casa:</div>';
+    if (r.barbearia && r.barbearia.whatsapp) {
+      h += '<div style="text-align:center; margin-top:10px;"><button class="bm-chipbtn zap" id="mu-zap" type="button">WhatsApp da casa</button></div>';
+    }
+  }
+  document.getElementById('mu-resultado').innerHTML = h;
+  var ab = document.getElementById('mu-abrir');
+  if (ab) {
+    var cont = ab.closest('.bm-meus-item').querySelector('[data-link-salvo]');
+    ab.onclick = function(){ location.href = cont.getAttribute('data-link-salvo'); };
+  }
+  var zb = document.getElementById('mu-zap');
+  if (zb) zb.onclick = function(){
+    window.open('https://wa.me/' + (r.barbearia.whatsapp || ''), '_blank');
+  };
+}
+function muVer(){
+  var inp = document.getElementById('mu-tel');
+  var campo = document.getElementById('mu-c-tel');
+  var dig = digitos(inp.value);
+  if (dig.length < 10 || dig.length > 13) { campo.className = 'bm-campo ruim'; return; }
+  campo.className = 'bm-campo';
+  if (mu.carregando) return;
+  mu.carregando = true;
+  var btn = document.getElementById('mu-ver');
+  btn.disabled = true; btn.textContent = 'Buscando…';
+  rpc('cliente_meus_agendamentos', { p_slug: slug, p_whatsapp: dig }).then(function(r){
+    mu.carregando = false;
+    btn.disabled = false; btn.textContent = 'Ver meus horários';
+    if (!r || r.ok !== true) { toast(msgErro((r && r.erro) || ''), 'ruim'); return; }
+    try { localStorage.setItem('dagi_meus_tel_' + slug, inp.value); } catch(e){}
+    renderMeus(r);
+  }).catch(function(){
+    mu.carregando = false;
+    btn.disabled = false; btn.textContent = 'Ver meus horários';
+    toast('Sem conexão. Tente de novo.', 'ruim');
+  });
+}
+
+/* ligações da tela Meus agendamentos */
+document.getElementById('h-meus').onclick = mostrarMeus;
+/* instalar app da casa (PWA) — botão aparece só quando o navegador oferece a instalação */
+var eventoInstalar = null;
+window.addEventListener('beforeinstallprompt', function(ev){
+  ev.preventDefault();
+  eventoInstalar = ev;
+  var b = document.getElementById('h-instalar');
+  if (b && !(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches))
+    b.style.display = 'flex';
+});
+window.addEventListener('appinstalled', function(){
+  eventoInstalar = null;
+  var b = document.getElementById('h-instalar');
+  if (b) b.style.display = 'none';
+});
+document.getElementById('h-instalar').onclick = function(){
+  var b = this;
+  if (!eventoInstalar) { b.style.display = 'none'; return; }
+  var ev = eventoInstalar;
+  eventoInstalar = null;
+  b.style.display = 'none';
+  try { ev.prompt(); } catch(e){}
+  if (ev.userChoice && ev.userChoice.then) ev.userChoice.then(function(esc){
+    if (esc && esc.outcome === 'accepted') toast('App instalado!', 'bom');
+  }).catch(function(){});
+};
+document.getElementById('mu-home').onclick = function(){ voltarTela(); };
+document.getElementById('mu-ver').onclick = muVer;
+document.getElementById('mu-tel').addEventListener('input', function(){
+  document.getElementById('mu-c-tel').classList.remove('ruim');
+});
+document.getElementById('mu-tel').addEventListener('keydown', function(e){
+  if (e.key === 'Enter') muVer();
+});
+</script>
+<script>if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js').catch(function(){}); }</script>
+</body>
+</html>
