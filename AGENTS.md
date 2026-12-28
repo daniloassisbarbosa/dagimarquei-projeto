@@ -51,7 +51,7 @@ conflitarem, prevalece o registro.
 
 ## 4. Estado (snapshot 28/12/2026 — conferir o registro oficial para o atual)
 
-- **NO AR:** SQLs 01–34 rodados; telas v14 + hotfix v15 (`docs/38`) + rodada 39 (`docs/39`, v16); sw `dagi-v16`; `middleware.js` ativo na Vercel (Open Graph no `/b/<slug>`). BLOCO 1 sinal anti no-show,
+- **NO AR:** SQLs 01–34 rodados; telas v14 + hotfix v15 (`docs/38`) + rodada 39 (`docs/39`, v16); sw `dagi-v16`; `middleware.js` ativo na Vercel (Open Graph no `/b/<slug>`); **auditoria 28/12 (`docs/40`)** — 2FA do admin corrigido no `admin.html` (rotas GoTrue v2.200 `/factors` + `GET /user`), CSP/cabeçalhos de segurança no `vercel.json` + `middleware.js` (commit deploy `bf55d39`). BLOCO 1 sinal anti no-show,
   BLOCO 2 lista de espera, mídia/vínculos, navegabilidade, BLOCO 3 (extrato/meta do
   profissional + tipo de negócio), antes/depois, fidelidade com pontos,
   aniversariantes, inativos 30/60, sinal Pix manual, QR do agendamento, CSV do caixa
@@ -59,8 +59,20 @@ conflitarem, prevalece o registro.
   **Admin 2.0** (ficha editável, redefinir senha do dono, bloquear/liberar, criar casa
   sem WhatsApp + tipo de negócio), **onboarding** da casa (painel + admin),
   **M3 og:** no WhatsApp, botão **instalar app** no site e **métricas do piloto**.
-- **PENDENTE (dono):** testes de celular — `docs/33 §3`, `docs/34 §3`, `docs/35 §3`,
-  `docs/38 §3`, `docs/39 §3`.
+- **PENDENTE (dono):**
+  - `supabase/35-auditoria-colunas.sql` (fecha colunas internas vazadas no REST
+    anônimo — rodar já, é seguro);
+  - entrar no `/admin` e cadastrar o **TOTP** (Google Authenticator) com o
+    `admin.html` novo — **depois** rodar `supabase/36-religar-2fa-admin.sql`
+    (rollback de emergência: `admin_flags.mfa_exigido='false'`);
+  - Supabase → Authentication: **desligar cadastro público** (hoje
+    `disable_signup=false`); plano grátis **não tem backup automático** (dump
+    manual ou Pro US$ 25/mês) — ver `docs/40 §3` e `§5`;
+  - testes de celular — `docs/33 §3`, `docs/34 §3`, `docs/35 §3`,
+    `docs/38 §3`, `docs/39 §3`;
+  - decisões em aberto da auditoria: desenho do PIN (bloqueio global + hash
+    offline, `docs/40 A6`), rate limit das RPCs públicas (A7), `99-limpar-testes.sql`
+    antes do piloto.
 - **FILA ACORDADA:** testes §3 → M4 processo de venda / M5 domínio próprio
   (`docs/32 §5`) → envio WhatsApp (aguardando o número do cliente) → G1/G2
   «Perto de mim» (`docs/36`) → piloto de cuidado de pessoas (acompanhante
@@ -87,9 +99,9 @@ dagimarquei-mvp/
 │   ├── config.js                      ← URL + anon key do Supabase (pública por design)
 │   └── config.example.js              ← modelo de referência
 ├── supabase/                          ← SQLs numerados NA ORDEM (rodados pelo dono)
-│   ├── 01-schema.sql … 34-admin-2-onboarding-metricas.sql
+│   ├── 01-schema.sql … 36-religar-2fa-admin.sql
 │   └── 99-limpar-testes.sql           ← opcional, antes do piloto
-├── docs/                              ← guias numerados por rodada (01…39)
+├── docs/                              ← guias numerados por rodada (01…40)
 └── scripts/                           ← sondas de verificação ao vivo
     ├── sonda_rodadas34_35_vivo.py     ← régua atual: MD5 + RPCs + marcas (22 checagens)
     └── batimento_diario.py            ← backup do keep-alive (roda no chat, não aqui)
@@ -97,9 +109,9 @@ dagimarquei-mvp/
 
 ## 6. Convenções técnicas
 
-- **Numeração:** próximo SQL = **35**; próximo guia = **40** (docs/37 = migração
+- **Numeração:** próximo SQL = **37**; próximo guia = **41** (docs/37 = migração
   OpenCode; docs/38 = hotfix do painel; docs/39 = Admin 2.0 + onboarding + og: +
-  instalar app + piloto). Um guia por rodada: §1 o que é · §2 passo a passo · §3 testes no celular.
+  instalar app + piloto; docs/40 = auditoria/2FA/colunas/CSP). Um guia por rodada: §1 o que é · §2 passo a passo · §3 testes no celular.
 - **sw.js:** conferir o número do CACHE **antes** de editar; SEMPRE bumpar quando
   publicar telas (rede primeiro, nunca serve tela velha).
 - **Registro oficial:** toda rodada confirmada NO AR entra nele (linha de Status,

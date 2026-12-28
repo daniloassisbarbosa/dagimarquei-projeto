@@ -4,6 +4,12 @@ Guia do administrador (só você). Aprovação de 17/11/2026: acessos e contrato
 de todas as barbearias numa tela só, com **e-mail + senha + 2FA pelo Google
 Authenticator**. Nada aqui mexe nas fases 1–4 — são tabelas e funções novas.
 
+> **CORREÇÃO 28/12/2026 (docs/40):** o 404 do 2FA **não era defeito do GoTrue** —
+> o `admin.html` chamava rotas antigas (`/auth/v1/mfa/*`); o GoTrue v2.200 usa
+> `/auth/v1/factors` + `GET /auth/v1/user`. O `admin.html` foi corrigido e o 2FA
+> pode ser religado com `supabase/36-religar-2fa-admin.sql` (ver docs/40 §5).
+> O restante deste guia (criar admin, RLS, contrato) segue válido.
+
 ---
 
 ## UPDATE 20/11 — 2FA EM STANDBY (defeito de plataforma)

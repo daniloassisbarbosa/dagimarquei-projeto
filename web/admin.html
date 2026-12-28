@@ -245,7 +245,7 @@ button { font-family:inherit; }
   </header>
 
   <div id="aviso-2fa" style="display:none; margin:10px 14px 0; background:#FFFBEB; border:1.5px solid #FDE68A; color:#92400E; font-size:12.5px; font-weight:700; border-radius:12px; padding:11px 13px; line-height:1.5;">
-    2FA temporariamente indisponível (defeito no Supabase — ticket aberto). Entrada só com senha por enquanto; quando o Supabase consertar, o 2FA volta a ser pedido automaticamente.
+    2FA indisponível neste login — entrada apenas com senha. O servidor continua protegendo as ações administrativas.
   </div>
 
   <div class="ad-tabs" id="tabs">
@@ -525,13 +525,28 @@ function conferirAdmin(){
    2FA e o SERVIDOR ainda recusar ('mfa_necessaria'), significa que o
    SQL 16 (interruptor) não foi rodado — mensagem clara na tela. */
 var mfa404 = false;
-function entrarSemMfa(){
+function sessAal(){
+  /* lê a claim "aal" do JWT: se a sessão já passou pelo 2FA (aal2), não pede o código de novo ao recarregar */
+  try {
+    var p = String(sess && sess.access_token || '').split('.');
+    if (p.length < 2) return 'aal1';
+    var b = p[1].replace(/-/g, '+').replace(/_/g, '/');
+    while (b.length % 4) b += '=';
+    var j = JSON.parse(atob(b));
+    return j.aal || 'aal1';
+  } catch (e) { return 'aal1'; }
+}
+function entrarSemMfa(msg){
   if (mfa404) {
-    irLogin('O servidor ainda está exigindo o 2FA — rode o SQL 16 (interruptor do 2FA) no Supabase e tente de novo. O guia está no docs/08.');
+    irLogin(msg || 'O servidor está exigindo 2FA, mas o 2FA não carregou agora. Tente de novo em instantes.');
     return;
   }
   mfa404 = true;
-  try { document.getElementById('aviso-2fa').style.display = 'block'; } catch(e){}
+  try {
+    var av = document.getElementById('aviso-2fa');
+    if (msg) av.textContent = msg;
+    av.style.display = 'block';
+  } catch(e){}
   entrarApp();
 }
 function mfaFetch(caminho, metodo, corpo){
@@ -548,8 +563,9 @@ function mfaFetch(caminho, metodo, corpo){
   });
 }
 function iniciarMfa(){
+  if (sess && sessAal() === 'aal2') { entrarApp(); return Promise.resolve(); }
   mostrar('scr-load');
-  return mfaFetch('mfa/factors', 'GET').then(function(x){
+  return mfaFetch('user', 'GET').then(function(x){
     if (!x.ok || !x.j) {
       if ((x.texto || '').indexOf('404 page not found') >= 0) {
         entrarSemMfa();
@@ -559,18 +575,19 @@ function iniciarMfa(){
       irLogin('Não deu para ler o 2FA' + (t ? ' (' + t + ')' : '') + '.');
       return;
     }
-    var fs = x.j.factors || [];
+    var u = x.j.user || x.j;
+    var fs = u.factors || [];
     var verif = fs.filter(function(f){ return f.status === 'verified'; });
     var pend = fs.filter(function(f){ return f.status !== 'verified'; });
     if (verif.length) { abrirMfa({ fatorId: verif[0].id, cadastro: false }); return; }
     var limpar = Promise.all(pend.map(function(f){
-      return mfaFetch('mfa/unenroll', 'DELETE', { factor_id: f.id }).catch(function(){ return null; });
+      return mfaFetch('factors/' + encodeURIComponent(f.id), 'DELETE').catch(function(){ return null; });
     }));
     return limpar.then(function(){ return cadastrarMfa(); });
-  }).catch(function(e){ irLogin('Sem conexão com o servidor de autenticação.'); });
+  }).catch(function(){ irLogin('Sem conexão com o servidor de autenticação.'); });
 }
 function cadastrarMfa(){
-  return mfaFetch('mfa/enroll', 'POST', { factor_type:'totp', friendly_name:'DagiMarquei Admin' })
+  return mfaFetch('factors', 'POST', { factor_type:'totp', friendly_name:'DagiMarquei Admin' })
     .then(function(x){
       if (!x.ok || !x.j) {
         if ((x.texto || '').indexOf('404 page not found') >= 0) {
@@ -578,11 +595,18 @@ function cadastrarMfa(){
           return;
         }
         var d = (x.j && (x.j.msg || x.j.error_description || x.j.message)) || (x.texto || '').replace(/\s+/g, ' ').trim() || 'erro';
-        irLogin('Não deu para iniciar o 2FA (' + d + '). Se o problema continuar, no Supabase vá em Authentication → Multi-Factor e confira o TOTP.');
+        var ec = (x.j && x.j.error_code) || '';
+        if (/mfa_totp|totp.*disabled|disabled.*totp/i.test(ec + ' ' + d)) {
+          entrarSemMfa('Ative o App Authenticator (TOTP) em Authentication → Multi-Factor no Supabase para usar o 2FA. Entrada com senha por enquanto.');
+        } else {
+          irLogin('Não deu para iniciar o 2FA (' + d + '). Se o problema continuar, confira o TOTP em Authentication → Multi-Factor no Supabase.');
+        }
         return;
       }
       var t = x.j.totp || {};
-      abrirMfa({ fatorId: x.j.factor && x.j.factor.id, cadastro: true, qr: t.qr_code, segredo: t.secret });
+      var fid = x.j.id || (x.j.factor && x.j.factor.id);
+      if (!fid) { irLogin('Resposta inesperada do servidor ao cadastrar o 2FA.'); return; }
+      abrirMfa({ fatorId: fid, cadastro: true, qr: t.qr_code, segredo: t.secret });
     })
     .catch(function(){ irLogin('Sem conexão ao iniciar o 2FA.'); });
 }
@@ -620,17 +644,21 @@ function confirmarMfa(){
   box.className = 'lg-erro';
   if (code.length !== 6) { box.textContent = 'Digite os 6 dígitos do código.'; box.className = 'lg-erro on'; return; }
   btn.disabled = true; btn.textContent = 'Confirmando…';
-  mfaFetch('mfa/challenge', 'POST', { factor_id: mfaFator })
+  mfaFetch('factors/' + encodeURIComponent(mfaFator) + '/challenge', 'POST', {})
     .then(function(x){
       if (!x.ok) throw new Error((x.j && x.j.msg) || 'desafio');
       var cid = x.j.id || x.j.challenge_id;
-      return mfaFetch('mfa/verify', 'POST',
-        { factor_id: mfaFator, challenge_id: cid, code: code });
+      if (!cid) throw new Error('desafio');
+      return mfaFetch('factors/' + encodeURIComponent(mfaFator) + '/verify', 'POST',
+        { challenge_id: cid, code: code });
     })
     .then(function(x){
       btn.disabled = false; btn.textContent = 'Confirmar código';
       if (!x.ok) {
-        box.textContent = 'Código incorreto — veja o app e digite de novo.';
+        var msgc = (x.j && (x.j.msg || x.j.message)) || '';
+        if ((x.j && x.j.error_code) === 'over_request_rate_limit')
+          msgc = 'Muitas tentativas — aguarde um minuto e tente de novo.';
+        box.textContent = msgc ? ('Não deu para confirmar: ' + msgc) : 'Código incorreto — veja o app e digite de novo.';
         box.className = 'lg-erro on';
         document.getElementById('mfa-codigo').value = '';
         document.getElementById('mfa-codigo').focus();
@@ -638,10 +666,11 @@ function confirmarMfa(){
       }
       var s = x.j.access_token ? x.j : (x.j.session || null);
       if (!s || !s.access_token) { box.textContent = 'Resposta inesperada do servidor.'; box.className = 'lg-erro on'; return; }
+      var u = x.j.user || {};
       salvarSessao({
         access_token: s.access_token, refresh_token: s.refresh_token,
         exp_ms: Date.now() + (s.expires_in || 3600) * 1000 - 30000,
-        email: sess.email
+        email: u.email || (sess && sess.email) || ''
       });
       entrarApp();
     })
@@ -676,7 +705,10 @@ function carregarLista(){
   alvo.innerHTML = '<div class="ad-vazio">Carregando…</div>';
   return rpcAuth('admin_listar_estabelecimentos').then(function(r){
     if (!r || !r.ok) {
-      if (r && r.erro === 'mfa_necessaria') { iniciarMfa(); return; }
+      if (r && r.erro === 'mfa_necessaria') {
+        if (mfa404) { alvo.innerHTML = '<div class="ad-vazio">' + esc(ERROS.mfa_necessaria) + '</div>'; return; }
+        iniciarMfa(); return;
+      }
       alvo.innerHTML = '<div class="ad-vazio">' + esc(ERROS[r && r.erro] || 'Não deu para carregar.') + '</div>';
       return;
     }
@@ -997,7 +1029,10 @@ function carregarZap(){
   alvo.innerHTML = '<div class="ad-vazio">Carregando…</div>';
   return rpcAuth('admin_whatsapp_listar').then(function(r){
     if (!r || !r.ok) {
-      if (r && r.erro === 'mfa_necessaria') { iniciarMfa(); return; }
+      if (r && r.erro === 'mfa_necessaria') {
+        if (mfa404) { alvo.innerHTML = '<div class="ad-vazio">' + esc(ERROS.mfa_necessaria) + '</div>'; return; }
+        iniciarMfa(); return;
+      }
       alvo.innerHTML = '<div class="ad-vazio">' + esc(ERROS[r && r.erro] ||
         'Não deu para carregar. (Rodou o SQL 24? Rode e volte.)') + '</div>';
       return;

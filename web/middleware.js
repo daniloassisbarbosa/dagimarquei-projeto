@@ -15,6 +15,26 @@ const SUPABASE_ANON_KEY = 'sb_publishable_V7RHcxjbdEpf0kqQp-a_tg_3OTARDe-';
 const SITE = 'https://dagimarquei.vercel.app';
 const IMG_PADRAO = SITE + '/icon-512.png';
 const TIPO_ROT = { salao: 'Salão de beleza', manicure: 'Manicure', estetica: 'Studio de estética' };
+const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://wmbuxyiopawlmfxfonep.supabase.co; connect-src 'self' https://wmbuxyiopawlmfxfonep.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests";
+const SEG_HEADERS = {
+  'x-content-type-options': 'nosniff',
+  'x-frame-options': 'DENY',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+  'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=()',
+  'strict-transport-security': 'max-age=31536000',
+  'content-security-policy': CSP
+};
+function comSeg(resp) {
+  const h = new Headers(resp.headers);
+  Object.keys(SEG_HEADERS).forEach(function (k) { h.set(k, SEG_HEADERS[k]); });
+  return new Response(resp.body, { status: resp.status, statusText: resp.statusText, headers: h });
+}
+function htmlSeg(html, extras) {
+  const h = new Headers(Object.assign({
+    'content-type': 'text/html; charset=utf-8'
+  }, SEG_HEADERS, extras || {}));
+  return new Response(html, { status: 200, headers: h });
+}
 
 function escAttr(v) {
   return String(v == null ? '' : v)
@@ -95,27 +115,18 @@ export default async function middleware(request) {
   const pagina = await fetch(new URL('/barbearia', url.origin), {
     headers: { accept: 'text/html' }
   });
-  if (!slug) return pagina;
-  if (!pagina.ok) return pagina;
+  if (!slug) return comSeg(pagina);
+  if (!pagina.ok) return comSeg(pagina);
 
   const bar = await buscarCasa(slug);
-  if (!bar) return pagina;
+  if (!bar) return comSeg(pagina);
 
   const html = await pagina.text();
-  if (!/<head[\s>]/i.test(html)) {
-    return new Response(html, {
-      status: 200,
-      headers: { 'content-type': 'text/html; charset=utf-8' }
-    });
-  }
-  const urlSite = url.origin + '/b/' + slug;
+  if (!/<head[\s>]/i.test(html)) return htmlSeg(html);
+  const urlSite = url.origin + '/b/' + encodeURIComponent(slug);
   const saida = injetar(html, montarMeta(bar, urlSite));
-  return new Response(saida, {
-    status: 200,
-    headers: {
-      'content-type': 'text/html; charset=utf-8',
-      'cache-control': 'public, max-age=0, s-maxage=120, stale-while-revalidate=600'
-    }
+  return htmlSeg(saida, {
+    'cache-control': 'public, max-age=0, s-maxage=120, stale-while-revalidate=600'
   });
 }
 
