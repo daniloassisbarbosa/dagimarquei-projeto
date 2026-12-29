@@ -51,7 +51,7 @@ conflitarem, prevalece o registro.
 
 ## 4. Estado (snapshot 28/12/2026 — conferir o registro oficial para o atual)
 
-- **NO AR:** SQLs 01–34 rodados; telas v14 + hotfix v15 (`docs/38`) + rodada 39 (`docs/39`, v16) + sw **`dagi-v18`**; `middleware.js` ativo na Vercel (Open Graph no `/b/<slug>`); **auditoria 28/12 (`docs/40`)** — 2FA do admin **desligado por enquanto** (pedido do dono: login só e-mail+senha no `admin.html`, commit deploy `8a67d23`; fluxo TOTP corrigido com rotas GoTrue v2.200 `/factors` + `GET /user` e QR canvas v1–10 permanece no código para religar depois), CSP/cabeçalhos de segurança no `vercel.json` + `middleware.js` (commits `bf55d39`, `feb6e0d`, `6958188`, `8a67d23`). BLOCO 1 sinal anti no-show,
+- **NO AR:** SQLs 01–37 rodados (35 e 37 confirmados 29/12); telas v14 + hotfix v15 (`docs/38`) + rodada 39 (`docs/39`, v16) + sw **`dagi-v18`**; casa real «Seu Barba» (`/b/seubarba`) no ar; `middleware.js` ativo na Vercel (Open Graph no `/b/<slug>`); **auditoria 28/12 (`docs/40`)** — 2FA do admin **desligado por enquanto** (pedido do dono: login só e-mail+senha no `admin.html`, commit deploy `8a67d23`; fluxo TOTP corrigido com rotas GoTrue v2.200 `/factors` + `GET /user` e QR canvas v1–10 permanece no código para religar depois), CSP/cabeçalhos de segurança no `vercel.json` + `middleware.js` (commits `bf55d39`, `feb6e0d`, `6958188`, `8a67d23`). BLOCO 1 sinal anti no-show,
   BLOCO 2 lista de espera, mídia/vínculos, navegabilidade, BLOCO 3 (extrato/meta do
   profissional + tipo de negócio), antes/depois, fidelidade com pontos,
   aniversariantes, inativos 30/60, sinal Pix manual, QR do agendamento, CSV do caixa
@@ -60,12 +60,6 @@ conflitarem, prevalece o registro.
   sem WhatsApp + tipo de negócio), **onboarding** da casa (painel + admin),
   **M3 og:** no WhatsApp, botão **instalar app** no site e **métricas do piloto**.
 - **PENDENTE (dono):**
-  - `supabase/35-auditoria-colunas.sql` (fecha colunas internas vazadas no REST
-    anônimo — rodar já, é seguro);
-  - `supabase/37-desligar-2fa-admin.sql` (garante `mfa_exigido='false'`; o
-    `admin.html` novo entra só com e-mail + senha). **NÃO rodar o 36 agora** — o
-    fluxo TOTP corrigido fica dormente no `admin.html` (reabilitar `iniciarMfa()`
-    em `conferirAdmin()` quando o dono quiser religar; depois rodar o 36).
   - Supabase → Authentication: **desligar cadastro público** (hoje
     `disable_signup=false`); plano grátis **não tem backup automático** (dump
     manual ou Pro US$ 25/mês) — ver `docs/40 §3` e `§5`;
