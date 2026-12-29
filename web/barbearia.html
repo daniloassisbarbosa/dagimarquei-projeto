@@ -406,11 +406,10 @@ button { font-family:inherit; }
    (calcular_horarios_livres / criar_agendamento_publico).
    ============================================================ */
 
-/* ---------- carrega config.js (serve no /b/<slug> e no arquivo local) ---------- */
+/* ---------- carrega config.js (serve no /<slug>, no /b/<slug> e no arquivo local) ---------- */
 (function carregarConfig(){
-  var sobB = location.pathname.indexOf('/b/') === 0;
   var s = document.createElement('script');
-  s.src = sobB ? '/config.js' : 'config.js';
+  s.src = (location.protocol === 'file:') ? 'config.js' : '/config.js';
   s.onload  = function(){ if (window.DAGI_CONFIG) boot(); else falhaConfig(); };
   s.onerror = function(){ falhaConfig(); };
   document.head.appendChild(s);
@@ -555,7 +554,7 @@ function boot(){
   slug = acharSlug();
   var agTok0 = new URLSearchParams(location.search).get('ag');
   if (agTok0) { bootConsulta(agTok0); return; }   // Fase 4B: link do agendamento
-  if (!slug) { falha('Casa não informada', 'Este endereço precisa apontar para um estabelecimento (ex.: /b/nome-da-casa).'); return; }
+  if (!slug) { falha('Casa não informada', 'Este endereço precisa apontar para um estabelecimento (ex.: /seubarba).'); return; }
   carregarDados().then(renderHome).catch(function(e){
     if (e && e.message === 'parar') return;   // tela de agenda fechada já exibida
     falha('Casa não encontrada', 'Confira o endereço (slug) ou se a casa está ativa. (' + esc(e.message) + ')');
@@ -565,7 +564,10 @@ function acharSlug(){
   var q = new URLSearchParams(location.search);
   if (q.get('slug')) return q.get('slug');
   var m = location.pathname.match(/^\/b\/([a-z0-9][a-z0-9-]*)/i);
-  if (m) return m[1];
+  if (m) return m[1].toLowerCase();
+  /* link direto /<slug> (sem /b/) — ex.: /seubarba */
+  var md = location.pathname.match(/^\/([a-z0-9][a-z0-9-]{0,38})\/?$/i);
+  if (md && !/^(admin|painel|barbearia|b|middleware|api|sw|config|manifest|vercel)$/i.test(md[1])) return md[1].toLowerCase();
   if (location.protocol === 'file:' || /(localhost|127\.0\.0\.1)/.test(location.hostname)) return 'navalha-nobre';
   return null;
 }

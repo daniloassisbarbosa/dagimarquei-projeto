@@ -4780,7 +4780,7 @@ function desenharQrCasa(){
   var box = document.getElementById('es-qr-box');
   var rot = document.getElementById('es-qr-link');
   if (!box || papel !== 'dono') return;
-  var url = location.origin + '/b/' + (bar.slug || '');
+  var url = location.origin + '/' + encodeURIComponent(bar.slug || '');
   if (rot) rot.innerHTML = '<b>Seu link:</b> ' + esc(url) + ' — imprima, cole e receba no balcão.';
   var cv = dagiQRCanvas(url, 5);
   if (!cv) {
@@ -4835,7 +4835,7 @@ function carregarInativos(){
         if (d.length === 10 || d.length === 11) d = '55' + d;
         window.open('https://wa.me/' + d + '?text=' +
           encodeURIComponent('Oi! Aqui é da ' + bar.nome + '. Sentimos sua falta — quer escolher um horário? ' +
-            location.origin + '/b/' + (bar.slug || '')), '_blank');
+            location.origin + '/' + encodeURIComponent(bar.slug || '')), '_blank');
       };
     });
   }).catch(function(e){
@@ -5459,7 +5459,7 @@ function abrirEstabelecimento(){
       '<option value="estetica"' + (bar.tipo_negocio === 'estetica' ? ' selected' : '') + '>Studio de estética</option>' +
     '</select></div>' +
     '<button class="sh-cta" id="es-salvar" type="button">Salvar dados</button>' +
-    '<div class="sh-info" style="margin-top:14px;"><b>Seu site:</b> dagimarquei.vercel.app/b/' + esc(bar.slug) +
+    '<div class="sh-info" style="margin-top:14px;"><b>Seu site:</b> dagimarquei.vercel.app/' + esc(bar.slug) +
       ' <button class="est-btn" id="es-copiar" type="button" style="margin:4px 0 0;">Copiar endereço</button><br>' +
       '<span style="font-size:11px;color:#737373;">Este endereço é fixo \u2014 é por ele que seus clientes agendam.</span></div>' +
     '<div class="est-secao">Equipe · caixa ao funcionário</div>' +
@@ -5538,7 +5538,7 @@ function abrirEstabelecimento(){
     }).then(function(){ btn.disabled = false; });
   };
   document.getElementById('es-copiar').onclick = function(){
-    copiarTexto('https://dagimarquei.vercel.app/b/' + bar.slug, 'Endereço copiado!');
+    copiarTexto('https://dagimarquei.vercel.app/' + bar.slug, 'Endereço copiado!');
   };
   document.getElementById('es-trocar').onclick = function(){
     document.getElementById('es-arq').click();

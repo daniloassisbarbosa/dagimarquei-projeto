@@ -1039,7 +1039,7 @@ function renderLista(){
     return '<div class="ad-card" data-slug="' + esc(est.slug) + '">' +
       '<div class="ad-card-top"><div>' +
         '<div class="ad-card-nome">' + esc(est.nome) + '</div>' +
-        '<div class="ad-card-slug"><a href="/b/' + esc(est.slug) + '" target="_blank" rel="noopener">/b/' + esc(est.slug) + ' ↗</a>' +
+        '<div class="ad-card-slug"><a href="/' + esc(est.slug) + '" target="_blank" rel="noopener">/' + esc(est.slug) + ' ↗</a>' +
         (est.dono_email ? ' · dono: ' + esc(est.dono_email) : '') + '</div>' +
       '</div>' + pillDe(est) + '</div>' +
       '<div class="ad-meta">' +
@@ -1192,7 +1192,7 @@ function abrirSheetNovo(){
   abrirSheet(
     '<div class="sheet-tit">Novo estabelecimento</div>' +
     '<div class="lg-field"><label>Nome do estabelecimento *</label><input id="f-nome" placeholder="Barbearia do Zé"></div>' +
-    '<div class="lg-field"><label>Endereço do app (slug) *</label><input id="f-slug" placeholder="barbearia-do-ze" style="text-transform:lowercase;"><div style="font-size:11px;color:#9CA3AF;margin-top:4px;">Fica fixo depois de criar: dagimarquei.vercel.app/b/&lt;slug&gt;</div></div>' +
+    '<div class="lg-field"><label>Endereço do app (slug) *</label><input id="f-slug" placeholder="barbearia-do-ze" style="text-transform:lowercase;"><div style="font-size:11px;color:#9CA3AF;margin-top:4px;">Fica fixo depois de criar: dagimarquei.vercel.app/&lt;slug&gt; (o /b/&lt;slug&gt; antigo também continua valendo)</div></div>' +
     '<div class="lg-field"><label>Tipo de negócio</label><select id="f-tipo">' + opcoesTipo('barbearia') + '</select></div>' +
     '<div class="lg-field"><label>WhatsApp (com DDD) — opcional</label><input id="f-zap" inputmode="numeric" placeholder="(11) 91234-5678"><div style="font-size:11px;color:#9CA3AF;margin-top:4px;">Deixe em branco para o estabelecimento testar sem WhatsApp.</div></div>' +
     '<div class="f2">' +
@@ -1279,7 +1279,7 @@ function criarEstabelecimento(){
       '<div class="sheet-tit">Estabelecimento criado</div>' +
       '<div class="sucesso-cred">' +
         '<b>' + esc(dados.p_nome) + '</b><br>' +
-        'Vitrine: <b>/b/' + esc(b.slug) + '</b><br>' +
+        'Vitrine: <b>/' + esc(b.slug) + '</b><br>' +
         'Tipo: <b>' + esc(TIPO_TXT[b.tipo_negocio || dados.p_tipo_negocio] || 'Barbearia') + '</b><br>' +
         'WhatsApp: <b>' + (b.whatsapp ? esc(fmtNumero(b.whatsapp)) : 'não informado (casa de teste)') + '</b><br>' +
         'E-mail do dono: <b>' + esc(b.email_dono) + '</b><br>' +
@@ -1291,7 +1291,7 @@ function criarEstabelecimento(){
     );
     document.getElementById('s-copiar').onclick = function(){
       var texto = 'DagiMarquei — acesso do painel\nEstabelecimento: ' + dados.p_nome +
-        '\nEndereço do app: /b/' + b.slug + '\nE-mail: ' + b.email_dono + '\nSenha: ' + dados.p_senha_dono;
+        '\nEndereço do app: /' + b.slug + '\nE-mail: ' + b.email_dono + '\nSenha: ' + dados.p_senha_dono;
       if (navigator.clipboard && navigator.clipboard.writeText)
         navigator.clipboard.writeText(texto).then(function(){ toast('Copiado!', 'verde'); }, function(){});
       else toast('Segure para copiar manualmente.');
@@ -1504,7 +1504,7 @@ function renderFicha(){
 
   var h = '<div class="sheet-tit">Ficha · ' + esc(e.nome) + '</div>' +
     '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-4px 0 6px;">' +
-      '<span class="ad-card-slug" style="margin:0;"><a href="/b/' + esc(e.slug) + '" target="_blank" rel="noopener">/b/' + esc(e.slug) + ' ↗</a> · ' +
+      '<span class="ad-card-slug" style="margin:0;"><a href="/' + esc(e.slug) + '" target="_blank" rel="noopener">/' + esc(e.slug) + ' ↗</a> · ' +
         esc(TIPO_TXT[e.tipo_negocio] || e.tipo_negocio || 'Barbearia') + '</span>' + pillDe(e) +
     '</div>';
 
@@ -1537,7 +1537,7 @@ function renderFicha(){
     '<div class="f2"><div class="lg-field"><label>Instagram</label><input id="ficha-ig" autocapitalize="none" value="' + esc(e.instagram || '') + '"></div>' +
       '<div class="lg-field"><label>Facebook</label><input id="ficha-fb" autocapitalize="none" value="' + esc(e.facebook || '') + '"></div></div>' +
     '<div class="f2"><div class="lg-field"><label>Cor principal</label><input id="ficha-cor" type="color" value="' + esc(/^#[0-9A-Fa-f]{6}$/.test(e.cor_primaria || '') ? e.cor_primaria : '#D4AF37') + '" style="height:44px;padding:4px;"></div>' +
-      '<div class="lg-field"><label>Endereço fixo (slug)</label><input value="/b/' + esc(e.slug) + '" disabled></div></div>' +
+      '<div class="lg-field"><label>Endereço fixo (slug)</label><input value="/' + esc(e.slug) + '" disabled></div></div>' +
     '<div class="lg-field"><label>Mensagem fora do prazo de cancelamento</label><textarea id="ficha-msg">' + esc(e.mensagem_apos_prazo || '') + '</textarea></div>' +
     '<button class="lg-cta" id="ficha-salvar" type="button">Salvar dados</button>';
 
@@ -1642,7 +1642,7 @@ function abrirSheetRedefinir(slug, nome, email){
       );
       document.getElementById('rs-copiar').onclick = function(){
         var texto = 'DagiMarquei — novo acesso do painel\nEstabelecimento: ' + nome +
-          '\nEndereço do app: /b/' + slug + '\nE-mail: ' + (r.email_dono || email || '') + '\nSenha: ' + senha;
+          '\nEndereço do app: /' + slug + '\nE-mail: ' + (r.email_dono || email || '') + '\nSenha: ' + senha;
         if (navigator.clipboard && navigator.clipboard.writeText)
           navigator.clipboard.writeText(texto).then(function(){ toast('Copiado!', 'verde'); }, function(){});
         else toast('Segure para copiar manualmente.');
@@ -1734,7 +1734,7 @@ function renderFinanceiro(){
     return '<div class="ad-card" data-slug="' + esc(p.slug) + '">' +
       '<div class="ad-card-top"><div>' +
         '<div class="ad-card-nome">' + esc(p.nome) + '</div>' +
-        '<div class="ad-card-slug">/b/' + esc(p.slug) + ' · ' + esc(mens) + oper + '</div>' +
+        '<div class="ad-card-slug">/' + esc(p.slug) + ' · ' + esc(mens) + oper + '</div>' +
       '</div>' + pillEstado(p) + '</div>' +
       (p.estado === 'pago' && cob ? '<div class="ad-meta">Pago via <b>' + esc(FORMAS_TXT[cob.forma] || cob.forma) + '</b> em ' + dataBR(cob.pago_em) + (cob.observacao ? ' — ' + esc(cob.observacao) : '') + '</div>' : '') +
       '<div class="ad-linha">' + chips + '</div></div>';

@@ -51,7 +51,7 @@ conflitarem, prevalece o registro.
 
 ## 4. Estado (snapshot 28/12/2026 — conferir o registro oficial para o atual)
 
-- **NO AR:** SQLs 01–37 rodados (35 e 37 confirmados 29/12); telas v14 + hotfix v15 (`docs/38`) + rodada 39 (`docs/39`, v16) + sw **`dagi-v18`**; casa real «Seu Barba» (`/b/seubarba`) no ar; `middleware.js` ativo na Vercel (Open Graph no `/b/<slug>`); **auditoria 28/12 (`docs/40`)** — 2FA do admin **desligado por enquanto** (pedido do dono: login só e-mail+senha no `admin.html`, commit deploy `8a67d23`; fluxo TOTP corrigido com rotas GoTrue v2.200 `/factors` + `GET /user` e QR canvas v1–10 permanece no código para religar depois), CSP/cabeçalhos de segurança no `vercel.json` + `middleware.js` (commits `bf55d39`, `feb6e0d`, `6958188`, `8a67d23`). BLOCO 1 sinal anti no-show,
+- **NO AR:** SQLs 01–37 rodados (35 e 37 confirmados 29/12); telas v14 + hotfix v15 (`docs/38`) + rodada 39 (`docs/39`, v16) + link direto `/<slug>` (`docs/41`, sw **`dagi-v20`**); casa real «Seu Barba» no ar em `https://dagimarquei.vercel.app/seubarba` (e `/b/seubarba` continua valendo); manifest/ícones PWA enfim no repo de deploy; `middleware.js` ativo na Vercel (Open Graph no `/b/<slug>`); **auditoria 28/12 (`docs/40`)** — 2FA do admin **desligado por enquanto** (pedido do dono: login só e-mail+senha no `admin.html`, commit deploy `8a67d23`; fluxo TOTP corrigido com rotas GoTrue v2.200 `/factors` + `GET /user` e QR canvas v1–10 permanece no código para religar depois), CSP/cabeçalhos de segurança no `vercel.json` + `middleware.js` (commits `bf55d39`, `feb6e0d`, `6958188`, `8a67d23`). BLOCO 1 sinal anti no-show,
   BLOCO 2 lista de espera, mídia/vínculos, navegabilidade, BLOCO 3 (extrato/meta do
   profissional + tipo de negócio), antes/depois, fidelidade com pontos,
   aniversariantes, inativos 30/60, sinal Pix manual, QR do agendamento, CSV do caixa
@@ -64,7 +64,7 @@ conflitarem, prevalece o registro.
     `disable_signup=false`); plano grátis **não tem backup automático** (dump
     manual ou Pro US$ 25/mês) — ver `docs/40 §3` e `§5`;
   - testes de celular — `docs/33 §3`, `docs/34 §3`, `docs/35 §3`,
-    `docs/38 §3`, `docs/39 §3`;
+    `docs/38 §3`, `docs/39 §3`, `docs/41 §2`;
   - decisões em aberto da auditoria: desenho do PIN (bloqueio global + hash
     offline, `docs/40 A6`), rate limit das RPCs públicas (A7), `99-limpar-testes.sql`
     antes do piloto.
@@ -89,14 +89,14 @@ dagimarquei-mvp/
 ├── web/                               ← PWA no ar (Vercel via GitHub)
 │   ├── painel.html  barbearia.html  admin.html
 │   ├── middleware.js                  ← Open Graph no /b/<slug> (Edge Middleware Vercel)
-│   ├── sw.js                          ← CACHE = 'dagi-v18' (bumpar a cada publicação)
+│   ├── sw.js                          ← CACHE = 'dagi-v20' (bumpar a cada publicação)
 │   ├── manifest.json  ícones  vercel.json
 │   ├── config.js                      ← URL + anon key do Supabase (pública por design)
 │   └── config.example.js              ← modelo de referência
 ├── supabase/                          ← SQLs numerados NA ORDEM (rodados pelo dono)
 │   ├── 01-schema.sql … 37-desligar-2fa-admin.sql
 │   └── 99-limpar-testes.sql           ← opcional, antes do piloto
-├── docs/                              ← guias numerados por rodada (01…40)
+├── docs/                              ← guias numerados por rodada (01…41)
 └── scripts/                           ← sondas de verificação ao vivo
     ├── sonda_rodadas34_35_vivo.py     ← régua atual: MD5 + RPCs + marcas (22 checagens)
     └── batimento_diario.py            ← backup do keep-alive (roda no chat, não aqui)
@@ -104,9 +104,10 @@ dagimarquei-mvp/
 
 ## 6. Convenções técnicas
 
-- **Numeração:** próximo SQL = **38**; próximo guia = **41** (docs/37 = migração
+- **Numeração:** próximo SQL = **38**; próximo guia = **42** (docs/37 = migração
   OpenCode; docs/38 = hotfix do painel; docs/39 = Admin 2.0 + onboarding + og: +
-  instalar app + piloto; docs/40 = auditoria/2FA/colunas/CSP). Um guia por rodada: §1 o que é · §2 passo a passo · §3 testes no celular.
+  instalar app + piloto; docs/40 = auditoria/2FA/colunas/CSP; docs/41 = link
+  direto `/<slug>`). Um guia por rodada: §1 o que é · §2 passo a passo · §3 testes no celular.
 - **sw.js:** conferir o número do CACHE **antes** de editar; SEMPRE bumpar quando
   publicar telas (rede primeiro, nunca serve tela velha).
 - **Registro oficial:** toda rodada confirmada NO AR entra nele (linha de Status,

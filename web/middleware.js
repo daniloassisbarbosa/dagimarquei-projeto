@@ -1,14 +1,15 @@
 // DagiMarquei — Edge Middleware (Vercel) · M3: link bonito no WhatsApp (docs/39)
 //
 // O WhatsApp (e redes sociais) lê o HTML CRU, sem executar JavaScript.
-// Como a vitrine é uma página estática única (/b/<slug> → /barbearia), o
-// preview padrão não mostrava o nome/capa da casa. Este middleware roda só
-// em /b/<slug>, busca o estabelecimento na vitrine pública do Supabase
-// (URL + anon key públicas por design — as mesmas de web/config.js) e
-// injeta <title>, description, Open Graph e Twitter Card no HTML servido.
-// Sem custo, sem chave secreta e sem mudar nada do app (o HTML do
-// /barbearia continua o mesmo; o JS da página segue funcionando igual).
-// Se o Supabase falhar, entrega a página normal (degradação silenciosa).
+// Como a vitrine é uma página estática única, o preview padrão não mostrava
+// o nome/capa da casa. Este middleware roda em /b/<slug> e TAMBÉM no link
+// direto /<slug> (ex.: /seubarba — o /b/ antigo continua valendo), busca o
+// estabelecimento na vitrine pública do Supabase (URL + anon key públicas por
+// design — as mesmas de web/config.js) e injeta <title>, description, Open
+// Graph e Twitter Card no HTML servido. Sem custo, sem chave secreta e sem
+// mudar nada do app (o HTML do /barbearia continua o mesmo; o JS da página
+// segue funcionando igual). Se o Supabase falhar, entrega a página normal
+// (degradação silenciosa).
 
 const SUPABASE_URL = 'https://wmbuxyiopawlmfxfonep.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_V7RHcxjbdEpf0kqQp-a_tg_3OTARDe-';
@@ -24,10 +25,15 @@ const SEG_HEADERS = {
   'strict-transport-security': 'max-age=31536000',
   'content-security-policy': CSP
 };
-function comSeg(resp) {
-  const h = new Headers(resp.headers);
+async function comSeg(resp) {
+  /* lê o HTML como texto (corpo já descomprimido pelo fetch) e reemite sem
+     content-encoding/content-length antigos — senão o browser tenta
+     descomprimir de novo (ERR_CONTENT_DECODING_FAILED) no fallback */
+  const texto = await resp.text();
+  const h = new Headers();
+  h.set('content-type', 'text/html; charset=utf-8');
   Object.keys(SEG_HEADERS).forEach(function (k) { h.set(k, SEG_HEADERS[k]); });
-  return new Response(resp.body, { status: resp.status, statusText: resp.statusText, headers: h });
+  return new Response(texto, { status: resp.status, statusText: resp.statusText, headers: h });
 }
 function htmlSeg(html, extras) {
   const h = new Headers(Object.assign({
@@ -107,10 +113,21 @@ async function buscarCasa(slug) {
   }
 }
 
+// nomes de uma segmentação que NUNCA são slug de casa (rotas/arquivos do app)
+const RESERVADOS = { admin:1, painel:1, barbearia:1, b:1, middleware:1, api:1,
+  sw:1, config:1, manifest:1, vercel:1, favicon:1, robots:1, sitemap:1, index:1 };
+function slugDaRota(pathname) {
+  const partes = pathname.split('/').filter(Boolean);
+  if (partes.length === 2 && partes[0] === 'b') return partes[1] || null;
+  if (partes.length === 1) {
+    const s = partes[0];
+    if (/^[a-z0-9][a-z0-9-]{0,38}$/.test(s) && !RESERVADOS[s]) return s;
+  }
+  return null;
+}
 export default async function middleware(request) {
   const url = new URL(request.url);
-  const partes = url.pathname.split('/').filter(Boolean);
-  const slug = (partes.length === 2 && partes[0] === 'b') ? partes[1] : null;
+  const slug = slugDaRota(url.pathname);
 
   const pagina = await fetch(new URL('/barbearia', url.origin), {
     headers: { accept: 'text/html' }
@@ -123,7 +140,8 @@ export default async function middleware(request) {
 
   const html = await pagina.text();
   if (!/<head[\s>]/i.test(html)) return htmlSeg(html);
-  const urlSite = url.origin + '/b/' + encodeURIComponent(slug);
+  // link canônico é o direto (sem /b/); /b/<slug> continua servindo a mesma casa
+  const urlSite = url.origin + '/' + encodeURIComponent(slug);
   const saida = injetar(html, montarMeta(bar, urlSite));
   return htmlSeg(saida, {
     'cache-control': 'public, max-age=0, s-maxage=120, stale-while-revalidate=600'
@@ -131,5 +149,10 @@ export default async function middleware(request) {
 }
 
 export const config = {
-  matcher: ['/b/:slug']
+  // /b/<slug> (links antigos/QR) + /<slug> (link direto) — reservados e
+  // arquivos estáticos (com ponto) ficam de fora
+  matcher: [
+    '/b/:slug',
+    '/((?!admin(?![a-z0-9-])|painel(?![a-z0-9-])|barbearia(?![a-z0-9-])|b(?![a-z0-9-])|middleware(?![a-z0-9-])|api(?![a-z0-9-]))[a-z0-9][a-z0-9-]{0,38})'
+  ]
 };
