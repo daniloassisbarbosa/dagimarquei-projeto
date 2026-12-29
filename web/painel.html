@@ -2265,12 +2265,12 @@ var naPref = null;   // cliente pré-preenchido p/ novo agendamento
 var cad = { aba:'serv', serv:[], pros:[], vics:[], escalas:[], bloq:[], clis:[],
             profSel:null, busca:'', servChk:{}, pins:{}, gal:[] };
 
-function apiSend(metodo, caminho, corpo, jaRenovou){
-  var opts = { method: metodo, headers: Object.assign({ 'Content-Type':'application/json' }, cabAuth()) };
+function apiSend(metodo, caminho, corpo, jaRenovou, cabExtra){
+  var opts = { method: metodo, headers: Object.assign({ 'Content-Type':'application/json' }, cabAuth(), cabExtra || {}) };
   if (corpo !== undefined && corpo !== null) opts.body = JSON.stringify(corpo);
   return fetch(BASE + caminho, opts).then(function(r){
     if ((r.status === 401 || r.status === 403) && !jaRenovou && sess) {
-      return renovarSessao().then(function(){ return apiSend(metodo, caminho, corpo, true); });
+      return renovarSessao().then(function(){ return apiSend(metodo, caminho, corpo, true, cabExtra); });
     }
     return r.text().then(function(t){
       if (!r.ok) throw new Error('http ' + r.status + ' ' + t);
@@ -2926,7 +2926,11 @@ function abrirProfForm(p){
       var maxO = 0;
       cad.pros.forEach(function(x){ maxO = Math.max(maxO, x.ordem_exibicao || 0); });
       campos.barbearia_id = bar.id; campos.ordem_exibicao = maxO + 1; campos.ativo = true;
-      proc = apiSend('POST', '/rest/v1/profissionais', campos).then(function(l){ return (l && l[0]) ? l[0].id : null; });
+      // Prefer: return=representation → o PostgREST devolve a linha criada (com o id);
+      // sem esse header o POST 201 volta sem corpo e o id vinha vazio ("id_vazio").
+      proc = apiSend('POST', '/rest/v1/profissionais', campos, false,
+        { Prefer: 'return=representation' })
+        .then(function(l){ if (Array.isArray(l)) l = l[0]; return (l && l.id) ? l.id : null; });
     }
     proc.then(function(pid){
       if (!pid) throw new Error('id_vazio');
