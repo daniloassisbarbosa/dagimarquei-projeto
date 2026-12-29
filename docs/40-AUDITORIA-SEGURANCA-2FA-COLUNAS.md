@@ -90,7 +90,12 @@ diário de 7 dias).
   /user` para fatores, `POST /factors`, `POST /factors/{id}/challenge`, `POST
   /factors/{id}/verify`, `DELETE /factors/{id}`), `aal2` lembrado pelo JWT (não
   pede código de novo a cada reload), banner/erros sem a tese de "defeito
-  Supabase". **Publicado** no repo de deploy (commit `bf55d39`).
+  Supabase". **QR do cadastro agora é gerado no próprio admin em canvas** a
+  partir do `otpauth://` (`totp.uri`/`secret`, EC-M, quiet zone 4, ~200–260px,
+  nítido) — o SVG do GoTrue vinha **sem `viewBox`** e era cortado pelo CSS de
+  190px, por isso o Google Authenticator não lia; o fallback SVG recebe
+  `viewBox` e a tela ganhou **«Copiar chave»** + instrução de digitar a chave
+  manualmente. **Publicado** no repo de deploy (commits `bf55d39` e `feb6e0d`).
 - **`web/vercel.json`** — cabeçalhos de segurança + CSP. **Publicado** (`bf55d39`).
 - **`web/middleware.js`** — mesmos cabeçalhos também nas respostas do `/b/<slug>`
   (OG preservado) + `og:url` com slug codificado. **Publicado** (`bf55d39`).
@@ -107,9 +112,12 @@ diário de 7 dias).
   `comissao_padrao_pct`, `caixa_funcionario_ligado`, `sinal_*`, `meta_mensal`,
   `comissao_pct`, `antes_depois`, `clientes` e insert; authenticated mantém o que
   o painel usa e perde `mensalidade_*`; idempotência dos dois arquivos.
-- **2FA em Chromium (mock do GoTrue): 14/14** — sem chamadas `/mfa/*`; cadastro
-  TOTP com QR/segredo; `challenge_id`+`code` corretos; entra no app; reload com
-  `aal2` não pede código; fator verificado pede TOTP; sessão/e-mail preservados.
+- **2FA em Chromium (mock do GoTrue): 18/18** — sem chamadas `/mfa/*`; QR TOTP
+  desenhado em canvas quadrado (196×196 no teste, módulos pretos/fundo branco,
+  quiet zone 16px nos 4 lados), fallback SVG do servidor recebe `viewBox`
+  (0 0 171 171), chave/segredo exibidos; `challenge_id`+`code` corretos; entra
+  no app; reload com `aal2` não pede código; fator verificado pede TOTP;
+  sessão/e-mail preservados.
 - **CSP/cabeçalhos em Chromium: 9/9** — `/painel`, `/admin` e `/b/navalha-nobre`
   reais renderizam sem violação de CSP.
 - **Regressão da rodada 39: 33/33**; **middleware (OG + headers): 8/8**; sintaxe
@@ -129,9 +137,12 @@ diário de 7 dias).
 3. **Entrar em `https://dagimarquei.vercel.app/admin`** com e-mail e senha.
    - Sem fator cadastrado: aparece **「Proteja sua conta (2FA)」** com QR +
      chave → escanear no Google Authenticator → digitar o código de 6 dígitos →
-     Confirmar. (Se aparecer o banner amarelo dizendo que o 2FA está
-     indisponível, confira em Supabase → Authentication → Multi-Factor se
-     "App Authenticator (TOTP)" está **Enabled** e tente de novo.)
+     Confirmar. **Se o QR ainda não for lido**, toque em **«Copiar chave»** e no
+     Google Authenticator use **+ → Digitar uma chave de configuração** (conta
+     DagiMarquei, tipo baseado no tempo, cole a chave). (Se aparecer o banner
+     amarelo dizendo que o 2FA está indisponível, confira em Supabase →
+     Authentication → Multi-Factor se "App Authenticator (TOTP)" está
+     **Enabled** e tente de novo.)
    - Com fator já cadastrado: pede só o código do app.
 4. **Só depois de entrar com o 2FA**, rodar **`supabase/36-religar-2fa-admin.sql`**
    (1 `insert..on conflict` + conferência `OK: 2FA do admin EXIGIDO`).
