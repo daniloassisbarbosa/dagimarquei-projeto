@@ -224,7 +224,7 @@ button { font-family:inherit; }
       </div>
       <div class="mfa-qr" id="mfa-qr"></div>
       <div class="mfa-segredo"><code id="mfa-segredo"></code><button class="mfa-copiar" id="mfa-copiar" type="button">Copiar chave</button></div>
-      <div class="mfa-dica" style="margin-top:8px;">Não conseguiu escanear o QR? No Google Authenticator toque em <b>+</b> → <b>“Digitar uma chave de configuração”</b>, dê um nome (ex.: DagiMarquei) e cole a <b>chave</b> acima (tipo: baseado no tempo).</div>
+      <div class="mfa-dica" style="margin-top:8px;">Não conseguiu escanear o QR? No Google Authenticator toque em <b>+</b> → <b>“Digitar uma chave de configuração”</b>, dê um nome (ex.: DagiMarquei) e cole a <b>chave</b> acima (tipo: baseado no tempo).<br><b>Atenção:</b> se recarregar esta página, um novo QR/chave é gerado — use sempre o que está na tela agora.</div>
     </div>
 
     <div class="lg-field">
@@ -422,11 +422,11 @@ function gerarSenha(n){
 /* dagi-qr.js: codificador QR byte-mode EC-M v1–10, domínio público.
    Matriz verificada contra lib de referência antes de embarcar. */
 var MFA_QR_TOTAL = [0, 26, 44, 70, 100, 134, 172, 196, 242, 292, 346];
-var MFA_QR_DATA_M = [0, 16, 28, 44, 64, 86, 108, 136, 162, 192, 230];
-var MFA_QR_EC_M   = [0, 10, 16, 26, 18, 24, 16, 15, 20, 20, 23];
+var MFA_QR_DATA_M = [0, 16, 28, 44, 64, 86, 108, 124, 154, 182, 216];
+var MFA_QR_EC_M   = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26];
 var MFA_QR_BLOCOS = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];
 var MFA_QR_ALIGN  = [[], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34],
-                 [6, 22, 42], [6, 24, 46], [6, 26, 48], [6, 28, 50]];
+                 [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]];
 function mfaQrG256x(){ }
 var MFA_QR_G256 = new Array(256), MFA_QR_LOG = new Array(256);
 (function(){
@@ -489,14 +489,15 @@ function mfaQrCodewords(b, ver){
   return cw;
 }
 function mfaQrIntercala(dados, ver){
-  var nb = MFA_QR_BLOCOS[ver], total = MFA_QR_TOTAL[ver];
-  var shortLen = Math.floor(total / nb), nShort = nb - (total % nb);
+  var nb = MFA_QR_BLOCOS[ver], T = MFA_QR_TOTAL[ver], D = MFA_QR_DATA_M[ver];
+  var eccLen = (T - D) / nb;               // nível M: ECC constante por bloco
+  var nLong = D % nb, longLen = Math.ceil(D / nb), shortLen = Math.floor(D / nb);
   var blocos = [], eccs = [], off = 0;
   for (var i = 0; i < nb; i++) {
-    var eccLen = (i < nShort ? MFA_QR_EC_M[ver] : MFA_QR_EC_M[ver] + 1);
-    var datLen = (i < nShort ? shortLen : shortLen + 1) - eccLen;
-    blocos.push(dados.slice(off, off + datLen));
-    eccs.push(mfaQrRsEcc(dados.slice(off, off + datLen), eccLen));
+    var datLen = (i < nb - nLong ? shortLen : longLen);
+    var bloco = dados.slice(off, off + datLen);
+    blocos.push(bloco);
+    eccs.push(mfaQrRsEcc(bloco, eccLen));
     off += datLen;
   }
   var out = [], maxD = 0, maxE = 0;
@@ -525,9 +526,11 @@ function mfaQrPrep(ver){
   }
   var pos = MFA_QR_ALIGN[ver - 1];
   for (var a = 0; a < pos.length; a++) for (var b = 0; b < pos.length; b++) {
-    if (m[pos[a]][pos[b]] !== null) continue;
+    var ar = pos[a], ac = pos[b];
+    // pula só os 3 cantos que caem sobre os finders (o timing row/col 6 NÃO conta como ocupado)
+    if ((ar === 6 && (ac === 6 || ac === n - 7)) || (ac === 6 && ar === n - 7)) continue;
     for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++)
-      set(pos[a] + dy, pos[b] + dx, Math.max(Math.abs(dy), Math.abs(dx)) !== 1);
+      set(ar + dy, ac + dx, Math.max(Math.abs(dy), Math.abs(dx)) !== 1);
   }
   for (var f = 0; f <= 5; f++) {
     if (!isF[8][f]) set(8, f, false);
@@ -955,9 +958,12 @@ function confirmarMfa(){
     .then(function(x){
       btn.disabled = false; btn.textContent = 'Confirmar código';
       if (!x.ok) {
+        var ec = (x.j && x.j.error_code) || '';
         var msgc = (x.j && (x.j.msg || x.j.message)) || '';
-        if ((x.j && x.j.error_code) === 'over_request_rate_limit')
+        if (ec === 'over_request_rate_limit')
           msgc = 'Muitas tentativas — aguarde um minuto e tente de novo.';
+        else if (ec === 'invalid_code' || /invalid.*(totp|code)/i.test(msgc))
+          msgc = 'Código inválido. Confira: use a chave/QR que está na tela AGORA (a cada recarga um novo é gerado), digite o código atual de 6 dígitos e deixe a hora do celular automática (Google Authenticator → Configurações → Correção de horário → Sincronizar agora). Se você adicionou uma chave antes, apague essa entrada do app e adicione a chave atual.';
         box.textContent = msgc ? ('Não deu para confirmar: ' + msgc) : 'Código incorreto — veja o app e digite de novo.';
         box.className = 'lg-erro on';
         document.getElementById('mfa-codigo').value = '';

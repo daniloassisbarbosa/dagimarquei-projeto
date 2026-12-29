@@ -95,7 +95,12 @@ diário de 7 dias).
   nítido) — o SVG do GoTrue vinha **sem `viewBox`** e era cortado pelo CSS de
   190px, por isso o Google Authenticator não lia; o fallback SVG recebe
   `viewBox` e a tela ganhou **«Copiar chave»** + instrução de digitar a chave
-  manualmente. **Publicado** no repo de deploy (commits `bf55d39` e `feb6e0d`).
+  manualmente. **Atenção:** o gerador próprio de QR (o mesmo do painel) tinha
+  tabelas de correção/ECC e posicionamento de alinhamento erradas para as
+  versões 7–10 (os TOTP longos caem na v7–v8!) e por isso gerava um QR
+  **inválido**; as tabelas e a intercalação foram corrigidas para o padrão QR
+  nível M (v1–v10) e o quiet zone do painel subiu para 4. **Publicado** no repo
+  de deploy (commits `bf55d39`, `feb6e0d` e `6958188`; sw **`dagi-v17`**).
 - **`web/vercel.json`** — cabeçalhos de segurança + CSP. **Publicado** (`bf55d39`).
 - **`web/middleware.js`** — mesmos cabeçalhos também nas respostas do `/b/<slug>`
   (OG preservado) + `og:url` com slug codificado. **Publicado** (`bf55d39`).
@@ -118,6 +123,13 @@ diário de 7 dias).
   (0 0 171 171), chave/segredo exibidos; `challenge_id`+`code` corretos; entra
   no app; reload com `aal2` não pede código; fator verificado pede TOTP;
   sessão/e-mail preservados.
+- **QR (gerador próprio do admin e do painel) com `jsQR`: 6/6** — 27 tamanhos
+  de texto por gerador cobrindo versões 1–10 decodificam exatamente o texto
+  original (o que falhava em v7–10 agora passa); TOTP realista (228px) e
+  fallback (212px) decodificam o `otpauth://` exato; QR da casa do painel
+  (164px) decodifica a URL exata; **ao vivo** o `mfaQrCanvas` do `/admin`
+  decodifica igual ao `otpauth://` (228×228) e o `dagiQRCanvas` do `/painel`
+  decodifica a URL da casa.
 - **CSP/cabeçalhos em Chromium: 9/9** — `/painel`, `/admin` e `/b/navalha-nobre`
   reais renderizam sem violação de CSP.
 - **Regressão da rodada 39: 33/33**; **middleware (OG + headers): 8/8**; sintaxe

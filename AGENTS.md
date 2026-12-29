@@ -51,7 +51,7 @@ conflitarem, prevalece o registro.
 
 ## 4. Estado (snapshot 28/12/2026 — conferir o registro oficial para o atual)
 
-- **NO AR:** SQLs 01–34 rodados; telas v14 + hotfix v15 (`docs/38`) + rodada 39 (`docs/39`, v16); sw `dagi-v16`; `middleware.js` ativo na Vercel (Open Graph no `/b/<slug>`); **auditoria 28/12 (`docs/40`)** — 2FA do admin corrigido no `admin.html` (rotas GoTrue v2.200 `/factors` + `GET /user`), CSP/cabeçalhos de segurança no `vercel.json` + `middleware.js` (commits deploy `bf55d39` e `feb6e0d`; QR do TOTP gerado em canvas no admin). BLOCO 1 sinal anti no-show,
+- **NO AR:** SQLs 01–34 rodados; telas v14 + hotfix v15 (`docs/38`) + rodada 39 (`docs/39`, v16) + QR/sw `dagi-v17`; `middleware.js` ativo na Vercel (Open Graph no `/b/<slug>`); **auditoria 28/12 (`docs/40`)** — 2FA do admin corrigido no `admin.html` (rotas GoTrue v2.200 `/factors` + `GET /user`; QR TOTP em canvas com gerador próprio corrigido p/ v1–v10), CSP/cabeçalhos de segurança no `vercel.json` + `middleware.js` (commits deploy `bf55d39`, `feb6e0d`, `6958188`). BLOCO 1 sinal anti no-show,
   BLOCO 2 lista de espera, mídia/vínculos, navegabilidade, BLOCO 3 (extrato/meta do
   profissional + tipo de negócio), antes/depois, fidelidade com pontos,
   aniversariantes, inativos 30/60, sinal Pix manual, QR do agendamento, CSV do caixa
@@ -94,7 +94,7 @@ dagimarquei-mvp/
 ├── web/                               ← PWA no ar (Vercel via GitHub)
 │   ├── painel.html  barbearia.html  admin.html
 │   ├── middleware.js                  ← Open Graph no /b/<slug> (Edge Middleware Vercel)
-│   ├── sw.js                          ← CACHE = 'dagi-v16' (bumpar a cada publicação)
+│   ├── sw.js                          ← CACHE = 'dagi-v17' (bumpar a cada publicação)
 │   ├── manifest.json  ícones  vercel.json
 │   ├── config.js                      ← URL + anon key do Supabase (pública por design)
 │   └── config.example.js              ← modelo de referência

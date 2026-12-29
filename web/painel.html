@@ -4531,11 +4531,11 @@ function montarPixConfig(){
 /* dagi-qr.js: codificador QR byte-mode EC-M v1–10, domínio público.
    Matriz verificada contra lib de referência antes de embarcar. */
 var QR_TOTAL = [0, 26, 44, 70, 100, 134, 172, 196, 242, 292, 346];
-var QR_DATA_M = [0, 16, 28, 44, 64, 86, 108, 136, 162, 192, 230];
-var QR_EC_M   = [0, 10, 16, 26, 18, 24, 16, 15, 20, 20, 23];
+var QR_DATA_M = [0, 16, 28, 44, 64, 86, 108, 124, 154, 182, 216];
+var QR_EC_M   = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26];
 var QR_BLOCOS = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];
 var QR_ALIGN  = [[], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34],
-                 [6, 22, 42], [6, 24, 46], [6, 26, 48], [6, 28, 50]];
+                 [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]];
 function qrG256(){ }
 var QR_G256 = new Array(256), QR_LOG = new Array(256);
 (function(){
@@ -4598,14 +4598,15 @@ function qrCodewords(b, ver){
   return cw;
 }
 function qrIntercala(dados, ver){
-  var nb = QR_BLOCOS[ver], total = QR_TOTAL[ver];
-  var shortLen = Math.floor(total / nb), nShort = nb - (total % nb);
+  var nb = QR_BLOCOS[ver], T = QR_TOTAL[ver], D = QR_DATA_M[ver];
+  var eccLen = (T - D) / nb;               // nível M: ECC constante por bloco
+  var nLong = D % nb, longLen = Math.ceil(D / nb), shortLen = Math.floor(D / nb);
   var blocos = [], eccs = [], off = 0;
   for (var i = 0; i < nb; i++) {
-    var eccLen = (i < nShort ? QR_EC_M[ver] : QR_EC_M[ver] + 1);
-    var datLen = (i < nShort ? shortLen : shortLen + 1) - eccLen;
-    blocos.push(dados.slice(off, off + datLen));
-    eccs.push(qrRsEcc(dados.slice(off, off + datLen), eccLen));
+    var datLen = (i < nb - nLong ? shortLen : longLen);
+    var bloco = dados.slice(off, off + datLen);
+    blocos.push(bloco);
+    eccs.push(qrRsEcc(bloco, eccLen));
     off += datLen;
   }
   var out = [], maxD = 0, maxE = 0;
@@ -4634,9 +4635,11 @@ function qrPrep(ver){
   }
   var pos = QR_ALIGN[ver - 1];
   for (var a = 0; a < pos.length; a++) for (var b = 0; b < pos.length; b++) {
-    if (m[pos[a]][pos[b]] !== null) continue;
+    var ar = pos[a], ac = pos[b];
+    // pula só os 3 cantos que caem sobre os finders (o timing row/col 6 NÃO conta como ocupado)
+    if ((ar === 6 && (ac === 6 || ac === n - 7)) || (ac === 6 && ar === n - 7)) continue;
     for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++)
-      set(pos[a] + dy, pos[b] + dx, Math.max(Math.abs(dy), Math.abs(dx)) !== 1);
+      set(ar + dy, ac + dx, Math.max(Math.abs(dy), Math.abs(dx)) !== 1);
   }
   for (var f = 0; f <= 5; f++) {
     if (!isF[8][f]) set(8, f, false);
@@ -4761,7 +4764,7 @@ function dagiQRMatria(texto){
 function dagiQRCanvas(texto, escala){
   var m = dagiQRMatria(texto);
   if (!m) return null;
-  var esc = Math.max(3, escala || 5), n = m.length, quiet = 2;
+  var esc = Math.max(3, escala || 5), n = m.length, quiet = 4;
   var size = (n + quiet * 2) * esc;
   var cv = document.createElement('canvas');
   cv.width = size; cv.height = size;
