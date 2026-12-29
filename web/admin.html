@@ -249,7 +249,7 @@ button { font-family:inherit; }
   </header>
 
   <div id="aviso-2fa" style="display:none; margin:10px 14px 0; background:#FFFBEB; border:1.5px solid #FDE68A; color:#92400E; font-size:12.5px; font-weight:700; border-radius:12px; padding:11px 13px; line-height:1.5;">
-    2FA indisponível neste login — entrada apenas com senha. O servidor continua protegendo as ações administrativas.
+    2FA desativado por enquanto — entrada com e-mail e senha. O servidor continua protegendo as ações administrativas.
   </div>
 
   <div class="ad-tabs" id="tabs">
@@ -322,7 +322,7 @@ var MESES_CAP = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','
 
 var ERROS = {
   nao_eh_admin: 'Esta conta não é de administrador da plataforma.',
-  mfa_necessaria: 'Confirme o código do 2FA para continuar.',
+  mfa_necessaria: 'O servidor ainda está exigindo 2FA — rode o SQL 37 (desligar 2FA do admin) no Supabase e recarregue.',
   sem_jwt: 'Sessão inválida — entre de novo.',
   nao_autenticado: 'Sessão expirada — entre de novo.',
   nome_invalido: 'Informe o nome do estabelecimento (2 a 80 letras).',
@@ -758,7 +758,9 @@ function conferirAdmin(){
   rpcAuth('admin_eu_sou').then(function(r){
     if (!r || !r.ok) { irLogin(msgAmigavel(new Error(JSON.stringify(r || {})))); return; }
     if (!r.eh_admin) { irLogin('Esta conta não é de administrador da plataforma.'); return; }
-    return iniciarMfa();
+    /* 2FA DESATIVADO POR ENQUANTO (28/12, pedido do dono): entra só com senha.
+       O fluxo TOTP continua no arquivo (rotas /factors) para religar depois. */
+    entrarSemMfa();
   }).catch(function(e){
     var m = String(e && e.message || '');
     if (m.indexOf('http 401') >= 0 || m.indexOf('http 403') >= 0 || m.indexOf('sessao_morta') >= 0)

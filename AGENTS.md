@@ -51,7 +51,7 @@ conflitarem, prevalece o registro.
 
 ## 4. Estado (snapshot 28/12/2026 — conferir o registro oficial para o atual)
 
-- **NO AR:** SQLs 01–34 rodados; telas v14 + hotfix v15 (`docs/38`) + rodada 39 (`docs/39`, v16) + QR/sw `dagi-v17`; `middleware.js` ativo na Vercel (Open Graph no `/b/<slug>`); **auditoria 28/12 (`docs/40`)** — 2FA do admin corrigido no `admin.html` (rotas GoTrue v2.200 `/factors` + `GET /user`; QR TOTP em canvas com gerador próprio corrigido p/ v1–v10), CSP/cabeçalhos de segurança no `vercel.json` + `middleware.js` (commits deploy `bf55d39`, `feb6e0d`, `6958188`). BLOCO 1 sinal anti no-show,
+- **NO AR:** SQLs 01–34 rodados; telas v14 + hotfix v15 (`docs/38`) + rodada 39 (`docs/39`, v16) + sw **`dagi-v18`**; `middleware.js` ativo na Vercel (Open Graph no `/b/<slug>`); **auditoria 28/12 (`docs/40`)** — 2FA do admin **desligado por enquanto** (pedido do dono: login só e-mail+senha no `admin.html`, commit deploy `8a67d23`; fluxo TOTP corrigido com rotas GoTrue v2.200 `/factors` + `GET /user` e QR canvas v1–10 permanece no código para religar depois), CSP/cabeçalhos de segurança no `vercel.json` + `middleware.js` (commits `bf55d39`, `feb6e0d`, `6958188`, `8a67d23`). BLOCO 1 sinal anti no-show,
   BLOCO 2 lista de espera, mídia/vínculos, navegabilidade, BLOCO 3 (extrato/meta do
   profissional + tipo de negócio), antes/depois, fidelidade com pontos,
   aniversariantes, inativos 30/60, sinal Pix manual, QR do agendamento, CSV do caixa
@@ -62,9 +62,10 @@ conflitarem, prevalece o registro.
 - **PENDENTE (dono):**
   - `supabase/35-auditoria-colunas.sql` (fecha colunas internas vazadas no REST
     anônimo — rodar já, é seguro);
-  - entrar no `/admin` e cadastrar o **TOTP** (Google Authenticator) com o
-    `admin.html` novo — **depois** rodar `supabase/36-religar-2fa-admin.sql`
-    (rollback de emergência: `admin_flags.mfa_exigido='false'`);
+  - `supabase/37-desligar-2fa-admin.sql` (garante `mfa_exigido='false'`; o
+    `admin.html` novo entra só com e-mail + senha). **NÃO rodar o 36 agora** — o
+    fluxo TOTP corrigido fica dormente no `admin.html` (reabilitar `iniciarMfa()`
+    em `conferirAdmin()` quando o dono quiser religar; depois rodar o 36).
   - Supabase → Authentication: **desligar cadastro público** (hoje
     `disable_signup=false`); plano grátis **não tem backup automático** (dump
     manual ou Pro US$ 25/mês) — ver `docs/40 §3` e `§5`;
@@ -94,12 +95,12 @@ dagimarquei-mvp/
 ├── web/                               ← PWA no ar (Vercel via GitHub)
 │   ├── painel.html  barbearia.html  admin.html
 │   ├── middleware.js                  ← Open Graph no /b/<slug> (Edge Middleware Vercel)
-│   ├── sw.js                          ← CACHE = 'dagi-v17' (bumpar a cada publicação)
+│   ├── sw.js                          ← CACHE = 'dagi-v18' (bumpar a cada publicação)
 │   ├── manifest.json  ícones  vercel.json
 │   ├── config.js                      ← URL + anon key do Supabase (pública por design)
 │   └── config.example.js              ← modelo de referência
 ├── supabase/                          ← SQLs numerados NA ORDEM (rodados pelo dono)
-│   ├── 01-schema.sql … 36-religar-2fa-admin.sql
+│   ├── 01-schema.sql … 37-desligar-2fa-admin.sql
 │   └── 99-limpar-testes.sql           ← opcional, antes do piloto
 ├── docs/                              ← guias numerados por rodada (01…40)
 └── scripts/                           ← sondas de verificação ao vivo
@@ -109,7 +110,7 @@ dagimarquei-mvp/
 
 ## 6. Convenções técnicas
 
-- **Numeração:** próximo SQL = **37**; próximo guia = **41** (docs/37 = migração
+- **Numeração:** próximo SQL = **38**; próximo guia = **41** (docs/37 = migração
   OpenCode; docs/38 = hotfix do painel; docs/39 = Admin 2.0 + onboarding + og: +
   instalar app + piloto; docs/40 = auditoria/2FA/colunas/CSP). Um guia por rodada: §1 o que é · §2 passo a passo · §3 testes no celular.
 - **sw.js:** conferir o número do CACHE **antes** de editar; SEMPRE bumpar quando

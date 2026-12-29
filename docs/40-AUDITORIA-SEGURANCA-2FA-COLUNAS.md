@@ -86,7 +86,10 @@ diário de 7 dias).
 
 ## §4 — O que mudou nesta rodada
 
-- **`web/admin.html`** — fluxo 2FA TOTP corrigido (rotas GoTrue v2.200, `GET
+- **`web/admin.html`** — 2FA DESLIGADO por enquanto (pedido do dono, 28/12:
+  `conferirAdmin()` chama `entrarSemMfa()`; login só com e-mail + senha, banner
+  amarelo discreto; `ERROS.mfa_necessaria` orienta rodar o SQL 37). O fluxo TOTP
+  corrigido (rotas GoTrue v2.200, `GET
   /user` para fatores, `POST /factors`, `POST /factors/{id}/challenge`, `POST
   /factors/{id}/verify`, `DELETE /factors/{id}`), `aal2` lembrado pelo JWT (não
   pede código de novo a cada reload), banner/erros sem a tese de "defeito
@@ -139,10 +142,23 @@ diário de 7 dias).
 
 ---
 
-## §5 — Sequência no seu Supabase (6 passos)
+## §5 — Sequência no seu Supabase
+
+> **ATUALIZAÇÃO 28/12 (fim do dia) — 2FA DESLIGADO POR ENQUANTO:** o dono pediu
+> «remova o 2fa, por enquanto, não acessa». Foi publicado o `admin.html` com
+> **login só por e-mail + senha** (commit `8a67d23`, sw **`dagi-v18`**) e criado
+> **`supabase/37-desligar-2fa-admin.sql`** para garantir o interruptor
+> `mfa_exigido='false'` no servidor (rode-o; se você já tinha rodado o 36, ele
+> destrava). O fluxo TOTP corrigido (rotas `/factors` + QR em canvas v1–10)
+> continua no `admin.html`, desligado por uma linha em `conferirAdmin()`. Para
+> religar no futuro: pedir ao agente para reativar `iniciarMfa()` no
+> `conferirAdmin` (o código já está lá), publicar, entrar uma vez cadastrando o
+> autenticador e só então rodar o SQL 36.
 
 1. **SQL 35:** SQL Editor → colar `supabase/35-auditoria-colunas.sql` inteiro →
    Run (idempotente; não exige publicação; pode rodar já).
+   **SQL 37:** colar `supabase/37-desligar-2fa-admin.sql` inteiro → Run
+   (garante login só com senha; confere `OK: 2FA do admin DESLIGADO`).
 2. **Conferir a vitrine:** abrir `https://dagimarquei.vercel.app/b/navalha-nobre`
    (deve continuar igual). Teste anônimo opcional: `GET .../rest/v1/barbearias?select=mensalidade_valor_centavos&limit=1`
    com a anon key deve dar **401 42501**; `select=slug,nome` continua **200**.

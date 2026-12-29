@@ -1,5 +1,5 @@
 /* DagiMarquei — service worker mínimo: REDE PRIMEIRO (nunca serve tela velha) */
-var CACHE = 'dagi-v17';
+var CACHE = 'dagi-v18';
 self.addEventListener('install', function (e) { self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
 self.addEventListener('fetch', function (e) {
