@@ -74,7 +74,10 @@ conflitarem, prevalece o registro.
   hospitalar / cuidador primeiro; transporte de crianças por último, com
   conformidade própria — LGPD art. 14, antecedentes, seguro, credencial).
 - **EM PAUTA (NADA construído):** marketplace/diretório «Perto de mim» (docs/36,
-  fases G1–G4); verticais de cuidado de pessoas. Documento de custos e precificação
+  fases G1–G4); verticais de cuidado de pessoas; **mais de um administrador por
+  estabelecimento** (dono + esposa/sócio com acesso admin na mesma casa — pedido
+  29/12, verificação e opções em `docs/43`; decidir antes de construir). Documento
+  de custos e precificação
   entregue em 24/12 (`DagiMarquei_Custos_GPS_Escalabilidade_e_Precificacao`).
 - **FORA / STANDBY:** envio automático de WhatsApp, nota fiscal, gateway de pagamento,
   avaliação pública na vitrine, APK Flutter.
@@ -96,7 +99,7 @@ dagimarquei-mvp/
 ├── supabase/                          ← SQLs numerados NA ORDEM (rodados pelo dono)
 │   ├── 01-schema.sql … 37-desligar-2fa-admin.sql
 │   └── 99-limpar-testes.sql           ← opcional, antes do piloto
-├── docs/                              ← guias numerados por rodada (01…42)
+├── docs/                              ← guias numerados por rodada (01…43)
 └── scripts/                           ← sondas de verificação ao vivo
     ├── sonda_rodadas34_35_vivo.py     ← régua atual: MD5 + RPCs + marcas (22 checagens)
     └── batimento_diario.py            ← backup do keep-alive (roda no chat, não aqui)
@@ -104,7 +107,7 @@ dagimarquei-mvp/
 
 ## 6. Convenções técnicas
 
-- **Numeração:** próximo SQL = **38**; próximo guia = **43** (docs/37 = migração
+- **Numeração:** próximo SQL = **38**; próximo guia = **44** (docs/37 = migração
   OpenCode; docs/38 = hotfix do painel; docs/39 = Admin 2.0 + onboarding + og: +
   instalar app + piloto; docs/40 = auditoria/2FA/colunas/CSP; docs/41 = link
   direto `/<slug>`). Um guia por rodada: §1 o que é · §2 passo a passo · §3 testes no celular.
