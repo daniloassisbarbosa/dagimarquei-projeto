@@ -76,7 +76,10 @@ conflitarem, prevalece o registro.
 - **EM PAUTA (NADA construído):** marketplace/diretório «Perto de mim» (docs/36,
   fases G1–G4); verticais de cuidado de pessoas; **mais de um administrador por
   estabelecimento** (dono + esposa/sócio com acesso admin na mesma casa — pedido
-  29/12, verificação e opções em `docs/43`; decidir antes de construir). Documento
+  29/12, verificação e opções em `docs/43`; **direção registrada:** 1 admin
+  principal + o dono atribui permissões, e quem entra **via PIN**
+  (funcionário/esposa/sócio) também pode receber acesso aos dados admin conforme
+  as permissões concedidas — decidir amanhã). Documento
   de custos e precificação
   entregue em 24/12 (`DagiMarquei_Custos_GPS_Escalabilidade_e_Precificacao`).
 - **FORA / STANDBY:** envio automático de WhatsApp, nota fiscal, gateway de pagamento,

@@ -66,3 +66,35 @@ restrito — não serve para administrar a casa junto.
   apenas este documento + registro oficial/AGENTS.
 - Próximo passo: decidir §2 amanhã; se aprovado, vira **SQL 38** + `admin.html`
   (+ `painel.html` se convite pelo dono) + guia `docs/44`.
+
+---
+
+## §5 — Direção registrada em 29/12/2026 (para planejar amanhã)
+
+O dono complementou o pedido («vamos planejar depois, mas…»):
+
+1. **1 administrador principal** por estabelecimento (o dono — hoje é o único
+   `dono` criado pelo `/admin`).
+2. **O dono pode atribuir permissões** a outros usuários da mesma casa.
+3. Esses outros usuários (esposa, sócio, funcionário) **podem acessar via PIN**
+   (não precisam obrigatoriamente ter e-mail+senha) e, com a permissão
+   atribuída pelo dono, **podem acessar os dados admin** — ou seja, o acesso
+   por PIN deixa de ser só “agenda própria” e passa a poder receber permissões
+   administrativas escolhidas pelo dono.
+
+**Leitura para o desenho futuro (a detalhar amanhã):** o modelo atual de
+`papel` único (`dono` OU `funcionario`) não cobre isso — vamos precisar de
+**1 principal + permissões por usuário** (ex.: funcionário/sócio com PIN +
+conjunto de permissões que o dono liga/desliga). Ficam para decidir amanhã:
+- **quais permissões existem** (ex.: agenda de todos, caixa, relatórios,
+  cadastros de serviços/equipe, configuração do negócio, planos/estoque…);
+- **quem concede/revoga** (dono principal; pode delegar?);
+- **PIN x e-mail+senha**: o PIN identifica a pessoa e carrega as permissões
+  dela; e-mail+senha continua para o principal;
+- **limites/segurança**: o que permanece exclusivo do admin principal e do
+  admin da plataforma (contrato/plano, WhatsApp API), auditoria (origem/ator
+  no histórico) e regras de bloqueio/remoção de permissão;
+- **se a pessoa também atende clientes** (esposa barbeira): permissões admin +
+  agenda própria no mesmo acesso.
+
+**Nada implementado** — direção apenas anotada para o planejamento.
